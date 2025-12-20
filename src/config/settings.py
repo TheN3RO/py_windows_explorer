@@ -1,0 +1,205 @@
+"""
+Application settings and configuration management.
+"""
+import json
+from pathlib import Path
+from typing import Dict, List, Optional, Any
+
+
+class Settings:
+    """Manages application settings and user preferences."""
+    
+    DEFAULT_SETTINGS = {
+        "editors": {},
+        "editor_associations": {},
+        "show_hidden_files": False,
+        "show_system_files": False,
+        "sort_criteria": "name",
+        "sort_order": "asc",
+        "folders_first": True,
+        "group_criteria": "none",
+        "window_geometry": {
+            "width": 1200,
+            "height": 800,
+            "x": 100,
+            "y": 100
+        },
+        "last_path": "",
+        "theme": "system",
+    }
+    
+    def __init__(self, config_path: Optional[Path] = None):
+        """
+        Initialize settings manager.
+        
+        Args:
+            config_path: Path to config file. If None, uses default location
+        """
+        if config_path is None:
+            # Use AppData/Local for Windows
+            appdata = Path(os.environ.get('LOCALAPPDATA', '~')).expanduser()
+            config_dir = appdata / 'PyWindowsExplorer'
+            config_dir.mkdir(parents=True, exist_ok=True)
+            config_path = config_dir / 'config.json'
+        
+        self.config_path = config_path
+        self.settings = self.DEFAULT_SETTINGS.copy()
+        self.load()
+    
+    def load(self) -> bool:
+        """
+        Load settings from file.
+        
+        Returns:
+            True if successful, False otherwise
+        """
+        try:
+            if self.config_path.exists():
+                with open(self.config_path, 'r', encoding='utf-8') as f:
+                    loaded_settings = json.load(f)
+                    # Merge with defaults to ensure all keys exist
+                    self.settings = {**self.DEFAULT_SETTINGS, **loaded_settings}
+                return True
+            return False
+        except (json.JSONDecodeError, IOError):
+            return False
+    
+    def save(self) -> bool:
+        """
+        Save settings to file.
+        
+        Returns:
+            True if successful, False otherwise
+        """
+        try:
+            self.config_path.parent.mkdir(parents=True, exist_ok=True)
+            with open(self.config_path, 'w', encoding='utf-8') as f:
+                json.dump(self.settings, f, indent=2)
+            return True
+        except IOError:
+            return False
+    
+    def get(self, key: str, default: Any = None) -> Any:
+        """Get a setting value."""
+        return self.settings.get(key, default)
+    
+    def set(self, key: str, value: Any) -> None:
+        """Set a setting value."""
+        self.settings[key] = value
+    
+    # Editor management
+    def add_editor(self, name: str, executable_path: str, extensions: List[str] = None) -> None:
+        """
+        Add a custom editor.
+        
+        Args:
+            name: Editor name
+            executable_path: Path to the editor executable
+            extensions: List of file extensions this editor handles (e.g., ['.py', '.txt'])
+        """
+        editors = self.settings.get("editors", {})
+        editors[name] = executable_path
+        self.settings["editors"] = editors
+        
+        if extensions:
+            associations = self.settings.get("editor_associations", {})
+            associations[name] = [ext.lower() for ext in extensions]
+            self.settings["editor_associations"] = associations
+    
+    def remove_editor(self, name: str) -> bool:
+        """Remove a custom editor."""
+        editors = self.settings.get("editors", {})
+        if name in editors:
+            del editors[name]
+            self.settings["editors"] = editors
+            
+            # Also remove from associations
+            associations = self.settings.get("editor_associations", {})
+            if name in associations:
+                del associations[name]
+                self.settings["editor_associations"] = associations
+            return True
+        return False
+    
+    def get_editors(self) -> Dict[str, str]:
+        """Get all registered editors."""
+        return self.settings.get("editors", {})
+    
+    def get_editor_associations(self) -> Dict[str, List[str]]:
+        """Get editor file extension associations."""
+        return self.settings.get("editor_associations", {})
+    
+    def update_editor_extensions(self, editor_name: str, extensions: List[str]) -> bool:
+        """Update file extensions for an editor."""
+        if editor_name not in self.settings.get("editors", {}):
+            return False
+        
+        associations = self.settings.get("editor_associations", {})
+        associations[editor_name] = [ext.lower() for ext in extensions]
+        self.settings["editor_associations"] = associations
+        return True
+    
+    # Display preferences
+    def get_show_hidden_files(self) -> bool:
+        """Check if hidden files should be shown."""
+        return self.settings.get("show_hidden_files", False)
+    
+    def set_show_hidden_files(self, value: bool) -> None:
+        """Set whether to show hidden files."""
+        self.settings["show_hidden_files"] = value
+    
+    def get_show_system_files(self) -> bool:
+        """Check if system files should be shown."""
+        return self.settings.get("show_system_files", False)
+    
+    def set_show_system_files(self, value: bool) -> None:
+        """Set whether to show system files."""
+        self.settings["show_system_files"] = value
+    
+    # Window state
+    def get_window_geometry(self) -> Dict[str, int]:
+        """Get saved window geometry."""
+        return self.settings.get("window_geometry", self.DEFAULT_SETTINGS["window_geometry"])
+    
+    def set_window_geometry(self, width: int, height: int, x: int, y: int) -> None:
+        """Save window geometry."""
+        self.settings["window_geometry"] = {
+            "width": width,
+            "height": height,
+            "x": x,
+            "y": y
+        }
+    
+    def get_last_path(self) -> str:
+        """Get last visited directory path."""
+        return self.settings.get("last_path", "")
+    
+    def set_last_path(self, path: str) -> None:
+        """Save last visited directory path."""
+        self.settings["last_path"] = path
+    
+    # Sorting and grouping
+    def get_sort_settings(self) -> Dict[str, str]:
+        """Get current sort settings."""
+        return {
+            "criteria": self.settings.get("sort_criteria", "name"),
+            "order": self.settings.get("sort_order", "asc"),
+            "folders_first": self.settings.get("folders_first", True),
+        }
+    
+    def set_sort_settings(self, criteria: str, order: str, folders_first: bool) -> None:
+        """Save sort settings."""
+        self.settings["sort_criteria"] = criteria
+        self.settings["sort_order"] = order
+        self.settings["folders_first"] = folders_first
+    
+    def get_group_criteria(self) -> str:
+        """Get current grouping criteria."""
+        return self.settings.get("group_criteria", "none")
+    
+    def set_group_criteria(self, criteria: str) -> None:
+        """Set grouping criteria."""
+        self.settings["group_criteria"] = criteria
+
+
+import os
