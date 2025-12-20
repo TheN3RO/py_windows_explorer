@@ -2,12 +2,12 @@
 File list view widget for displaying files and directories.
 """
 from pathlib import Path
-from typing import List, Optional, Dict
+from typing import List
 from PyQt6.QtWidgets import (
-    QTreeWidget, QTreeWidgetItem, QMenu, QHeaderView, QMessageBox
+    QTreeWidget, QTreeWidgetItem, QHeaderView
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QFileInfo
-from PyQt6.QtGui import QIcon, QFileIconProvider, QAction
+from PyQt6.QtWidgets import QFileIconProvider
 
 from src.core.file_manager import FileSystemItem, FileManager
 from src.core.sorter import FileSorter, SortCriteria, SortOrder, GroupCriteria
