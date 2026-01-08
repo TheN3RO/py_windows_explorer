@@ -20,6 +20,7 @@ class FileListView(QTreeWidget):
     item_double_clicked = pyqtSignal(Path)
     item_selected = pyqtSignal(Path)
     context_menu_requested = pyqtSignal(Path, object)  # path, QPoint
+    go_up_requested = pyqtSignal()  # signal to go to parent directory
     
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -51,6 +52,80 @@ class FileListView(QTreeWidget):
         self.itemDoubleClicked.connect(self._on_item_double_clicked)
         self.itemSelectionChanged.connect(self._on_selection_changed)
     
+    def keyPressEvent(self, event) -> None:
+        """Handle key press events."""
+        # If Ctrl is pressed with arrow keys
+        if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            if event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right):
+                # Let it bubble up to main window for pane switching
+                super().keyPressEvent(event)
+                return
+            elif event.key() == Qt.Key.Key_Up:
+                # Jump 5 items up with Ctrl+Up
+                self._jump_selection(-5)
+                event.accept()
+                return
+            elif event.key() == Qt.Key.Key_Down:
+                # Jump 5 items down with Ctrl+Down
+                self._jump_selection(5)
+                event.accept()
+                return
+        
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            # Open selected item on Enter
+            selected = self.selectedItems()
+            if selected:
+                path_str = selected[0].data(0, Qt.ItemDataRole.UserRole)
+                if path_str:
+                    self.item_double_clicked.emit(Path(path_str))
+            event.accept()
+        elif event.key() == Qt.Key.Key_Left:
+            # Go to parent directory on Left arrow (without Ctrl)
+            self.go_up_requested.emit()
+            event.accept()
+        elif event.key() == Qt.Key.Key_Right:
+            # Open selected directory on Right arrow (only if it's a directory, without Ctrl)
+            selected = self.selectedItems()
+            if selected:
+                path_str = selected[0].data(0, Qt.ItemDataRole.UserRole)
+                if path_str:
+                    path = Path(path_str)
+                    if path.is_dir():
+                        self.item_double_clicked.emit(path)
+                        event.accept()
+                        return
+            # Let default behavior handle right arrow for navigation
+            super().keyPressEvent(event)
+        else:
+            super().keyPressEvent(event)
+    
+    def _jump_selection(self, offset: int) -> None:
+        """Jump selection by offset items."""
+        current_item = self.currentItem()
+        if not current_item:
+            # If nothing selected, select first item
+            if self.topLevelItemCount() > 0:
+                self.setCurrentItem(self.topLevelItem(0))
+            return
+        
+        # Get current index
+        current_index = self.indexOfTopLevelItem(current_item)
+        if current_index == -1:
+            return
+        
+        # Calculate new index
+        new_index = current_index + offset
+        
+        # Clamp to valid range
+        max_index = self.topLevelItemCount() - 1
+        new_index = max(0, min(new_index, max_index))
+        
+        # Set new selection
+        new_item = self.topLevelItem(new_index)
+        if new_item:
+            self.setCurrentItem(new_item)
+            self.scrollToItem(new_item)
+    
     def set_path(self, path: Path) -> None:
         """Set the directory to display."""
         if self.file_manager.set_path(path):
@@ -72,6 +147,10 @@ class FileListView(QTreeWidget):
         # Add items to tree
         for item in self.current_items:
             self._add_item_to_tree(item)
+        
+        # Auto-select first item if available
+        if self.topLevelItemCount() > 0:
+            self.setCurrentItem(self.topLevelItem(0))
     
     def _add_item_to_tree(self, item: FileSystemItem) -> None:
         """Add a FileSystemItem to the tree widget."""

@@ -26,6 +26,8 @@ class Settings:
         },
         "last_path": "",
         "theme": "system",
+        "recent_folders": [],
+        "favorite_folders": [],
     }
     
     def __init__(self, config_path: Optional[Path] = None):
@@ -200,6 +202,62 @@ class Settings:
     def set_group_criteria(self, criteria: str) -> None:
         """Set grouping criteria."""
         self.settings["group_criteria"] = criteria
+    
+    # Recent folders management
+    def get_recent_folders(self) -> List[str]:
+        """Get list of recently visited folders (up to 5)."""
+        return self.settings.get("recent_folders", [])
+    
+    def add_recent_folder(self, folder_path: str) -> None:
+        """Add a folder to recent folders list (keeps only 5 most recent)."""
+        recent = self.settings.get("recent_folders", [])
+        
+        # Remove if already exists
+        if folder_path in recent:
+            recent.remove(folder_path)
+        
+        # Add to beginning
+        recent.insert(0, folder_path)
+        
+        # Keep only 5 most recent
+        self.settings["recent_folders"] = recent[:5]
+    
+    def clear_recent_folders(self) -> None:
+        """Clear all recent folders."""
+        self.settings["recent_folders"] = []
+    
+    # Favorite folders management
+    def get_favorite_folders(self) -> List[str]:
+        """Get list of favorite folders."""
+        return self.settings.get("favorite_folders", [])
+    
+    def add_favorite_folder(self, folder_path: str) -> bool:
+        """Add a folder to favorites. Returns True if added, False if already exists."""
+        favorites = self.settings.get("favorite_folders", [])
+        
+        if folder_path not in favorites:
+            favorites.append(folder_path)
+            self.settings["favorite_folders"] = favorites
+            return True
+        return False
+    
+    def remove_favorite_folder(self, folder_path: str) -> bool:
+        """Remove a folder from favorites. Returns True if removed, False if not found."""
+        favorites = self.settings.get("favorite_folders", [])
+        
+        if folder_path in favorites:
+            favorites.remove(folder_path)
+            self.settings["favorite_folders"] = favorites
+            return True
+        return False
+    
+    def is_favorite(self, folder_path: str) -> bool:
+        """Check if a folder is in favorites."""
+        return folder_path in self.settings.get("favorite_folders", [])
+    
+    def clear_favorite_folders(self) -> None:
+        """Clear all favorite folders."""
+        self.settings["favorite_folders"] = []
 
 
 import os
