@@ -116,25 +116,182 @@ class ShellOperations:
             return False
     
     @staticmethod
-    def copy_to_clipboard(text: str) -> bool:
+    def copy_to_clipboard(paths) -> bool:
         """
-        Copy text to Windows clipboard.
+        Copy files/folders to Windows clipboard.
         
         Args:
-            text: Text to copy
+            paths: Single path (Path object or string) or list of paths
+            
+        Returns:
+            True if successful
+        """
+        try:
+            # Handle both single path and list of paths
+            if isinstance(paths, (str, Path)):
+                paths = [paths]
+            
+            # If it's a string (text), use the old text-based copy
+            if len(paths) == 1 and isinstance(paths[0], str) and not os.path.exists(paths[0]):
+                import win32clipboard
+                win32clipboard.OpenClipboard()
+                win32clipboard.EmptyClipboard()
+                win32clipboard.SetClipboardText(paths[0], win32con.CF_UNICODETEXT)
+                win32clipboard.CloseClipboard()
+                return True
+            
+            # For file paths, use shell file operations
+            from win32com.shell import shell, shellcon
+            import win32clipboard
+            
+            # Convert paths to absolute strings
+            file_list = [str(Path(p).resolve()) for p in paths]
+            
+            # Create file list for clipboard
+            data = '\0'.join(file_list) + '\0\0'
+            
+            win32clipboard.OpenClipboard()
+            win32clipboard.EmptyClipboard()
+            
+            # Set the file drop effect
+            win32clipboard.SetClipboardData(win32clipboard.CF_HDROP, data.encode('utf-16le'))
+            
+            win32clipboard.CloseClipboard()
+            return True
+        except Exception as e:
+            return False
+    
+    @staticmethod
+    def cut_to_clipboard(paths) -> bool:
+        """
+        Cut files/folders to Windows clipboard.
+        
+        Args:
+            paths: Single path (Path object or string) or list of paths
+            
+        Returns:
+            True if successful
+        """
+        try:
+            # Handle both single path and list of paths
+            if isinstance(paths, (str, Path)):
+                paths = [paths]
+            
+            from win32com.shell import shell, shellcon
+            import win32clipboard
+            import struct
+            
+            # Convert paths to absolute strings
+            file_list = [str(Path(p).resolve()) for p in paths]
+            
+            # Create file list for clipboard
+            data = '\0'.join(file_list) + '\0\0'
+            
+            win32clipboard.OpenClipboard()
+            win32clipboard.EmptyClipboard()
+            
+            # Set the file drop effect
+            win32clipboard.SetClipboardData(win32clipboard.CF_HDROP, data.encode('utf-16le'))
+            
+            # Set preferred drop effect to MOVE (cut)
+            # DROPEFFECT_MOVE = 2
+            win32clipboard.SetClipboardData(
+                win32clipboard.RegisterClipboardFormat('Preferred DropEffect'),
+                struct.pack('i', 2)
+            )
+            
+            win32clipboard.CloseClipboard()
+            return True
+        except Exception as e:
+            return False
+    
+    @staticmethod
+    def paste_from_clipboard(destination: Path) -> bool:
+        """
+        Paste files/folders from clipboard to destination.
+        
+        Args:
+            destination: Destination directory path
             
         Returns:
             True if successful
         """
         try:
             import win32clipboard
+            import shutil
+            import struct
             
             win32clipboard.OpenClipboard()
-            win32clipboard.EmptyClipboard()
-            win32clipboard.SetClipboardText(text, win32con.CF_UNICODETEXT)
-            win32clipboard.CloseClipboard()
-            return True
-        except Exception:
+            
+            try:
+                # Try to get file drop data
+                if not win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_HDROP):
+                    return False
+                
+                # Get the clipboard data
+                data = win32clipboard.GetClipboardData(win32clipboard.CF_HDROP)
+                
+                # Parse the file list
+                # The data format is: file1\0file2\0file3\0\0
+                file_list = data.decode('utf-16le').rstrip('\0').split('\0')
+                
+                # Check if it's a cut operation (move) or copy
+                is_cut = False
+                try:
+                    drop_effect_format = win32clipboard.RegisterClipboardFormat('Preferred DropEffect')
+                    if win32clipboard.IsClipboardFormatAvailable(drop_effect_format):
+                        effect_data = win32clipboard.GetClipboardData(drop_effect_format)
+                        effect = struct.unpack('i', effect_data)[0]
+                        is_cut = (effect == 2)  # DROPEFFECT_MOVE = 2
+                except:
+                    pass
+                
+                # Perform the operation
+                destination = Path(destination)
+                if not destination.is_dir():
+                    return False
+                
+                for file_path in file_list:
+                    if not file_path:
+                        continue
+                    
+                    source = Path(file_path)
+                    if not source.exists():
+                        continue
+                    
+                    dest_path = destination / source.name
+                    
+                    # Handle name conflicts
+                    counter = 1
+                    original_dest = dest_path
+                    while dest_path.exists():
+                        if source.is_file():
+                            stem = original_dest.stem
+                            suffix = original_dest.suffix
+                            dest_path = destination / f"{stem} ({counter}){suffix}"
+                        else:
+                            dest_path = destination / f"{original_dest.name} ({counter})"
+                        counter += 1
+                    
+                    # Copy or move
+                    if is_cut:
+                        shutil.move(str(source), str(dest_path))
+                    else:
+                        if source.is_file():
+                            shutil.copy2(str(source), str(dest_path))
+                        else:
+                            shutil.copytree(str(source), str(dest_path))
+                
+                # Clear clipboard after cut operation
+                if is_cut:
+                    win32clipboard.EmptyClipboard()
+                
+                return True
+                
+            finally:
+                win32clipboard.CloseClipboard()
+                
+        except Exception as e:
             return False
     
     @staticmethod
@@ -257,4 +414,22 @@ class ShellOperations:
             subprocess.Popen(['explorer', '/select,', str(path)])
             return True
         except Exception:
+            return False
+    
+    @staticmethod
+    def check_clipboard_has_files() -> bool:
+        """Check if clipboard contains files.
+        
+        Returns:
+            True if clipboard has files, False otherwise
+        """
+        try:
+            import win32clipboard
+            win32clipboard.OpenClipboard()
+            try:
+                has_files = win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_HDROP)
+                return has_files
+            finally:
+                win32clipboard.CloseClipboard()
+        except:
             return False

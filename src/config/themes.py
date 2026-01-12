@@ -108,6 +108,38 @@ class Themes:
                 spacing: 3px;
                 margin: 5px;
             }}
+            QLabel#toolbar-separator {{
+                background-color: {t['border']};
+                max-width: 1px;
+                min-width: 1px;
+                margin: 0 5px;
+            }}
+
+            /* Toolbar Buttons */
+            QToolBar QPushButton {{
+                border: none;
+                padding: 0px;
+                margin: 0px;
+                border-radius: 4px;
+                background-color: transparent;
+            }}
+            
+            QToolBar QPushButton:hover {{
+                background-color: {t['hover']};
+            }}
+            
+            QToolBar QPushButton:checked {{
+                background-color: {t['accent']};
+                border-radius: 4px;
+            }}
+            
+            QToolBar QPushButton:checked:hover {{
+                background-color: {t['highlight']};
+            }}
+            
+            QToolBar QPushButton:disabled {{
+                opacity: 0.4;
+            }}
         """
 
     def generate_active_pane_style(self) -> str:

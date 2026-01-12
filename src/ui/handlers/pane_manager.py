@@ -1,0 +1,128 @@
+"""
+Pane manager for handling pane switching, focus, and styling.
+"""
+from pathlib import Path
+from typing import TYPE_CHECKING
+from PyQt6.QtWidgets import QLineEdit, QTreeWidget
+
+if TYPE_CHECKING:
+    from src.ui.main_window import MainWindow
+    from src.ui.modules.file_list_view import FileListView
+
+
+class PaneManager:
+    """Manages pane switching, focus, and visual styling."""
+    
+    def __init__(self, window: 'MainWindow'):
+        self.window = window
+        self.active_pane = 'sidebar'
+        
+        # Initialize paths
+        initial_path = getattr(window, 'initial_path', None)
+        if initial_path and initial_path.exists():
+            self.current_path_left = initial_path
+            self.current_path_right = initial_path
+        elif window.settings.get_last_path():
+            self.current_path_left = Path(window.settings.get_last_path())
+            self.current_path_right = Path.home()
+        else:
+            self.current_path_left = Path.home()
+            self.current_path_right = Path.home()
+    
+    def get_active_file_list(self) -> 'FileListView':
+        """Get the currently active file list view."""
+        if self.active_pane == 'left':
+            return self.window.file_list_left
+        elif self.active_pane == 'right':
+            return self.window.file_list_right
+        else:  
+            return self.window.file_list_left
+    
+    def get_file_list(self, pane: str) -> 'FileListView':
+        """Get the file list view for the specified pane."""
+        return self.window.file_list_left if pane == 'left' else self.window.file_list_right
+    
+    def get_address_bar(self, pane: str) -> QLineEdit:
+        """Get the address bar for the specified pane."""
+        return self.window.address_bar_left if pane == 'left' else self.window.address_bar_right
+    
+    def get_current_path(self, pane: str) -> Path:
+        """Get the current path for the specified pane."""
+        return self.current_path_left if pane == 'left' else self.current_path_right
+    
+    def set_current_path(self, pane: str, path: Path) -> None:
+        """Set the current path for the specified pane."""
+        if pane == 'left':
+            self.current_path_left = path
+        else:
+            self.current_path_right = path
+    
+    def switch_to_next_pane(self) -> None:
+        """Switch to the next pane (sidebar -> left -> right -> sidebar)."""
+        if self.active_pane == 'sidebar':
+            self.active_pane = 'left'
+            self.window.file_list_left.setFocus()
+            self.update_pane_styles()
+        elif self.active_pane == 'left':
+            self.active_pane = 'right'
+            self.window.file_list_right.setFocus()
+            self.update_pane_styles()
+        elif self.active_pane == 'right':
+            self.active_pane = 'sidebar'
+            self.window.sidebar.setFocus()
+            self.update_pane_styles()
+    
+    def switch_to_previous_pane(self) -> None:
+        """Switch to the previous pane (sidebar <- left <- right <- sidebar)."""
+        if self.active_pane == 'sidebar':
+            self.active_pane = 'right'
+            self.window.file_list_right.setFocus()
+            self.update_pane_styles()
+        elif self.active_pane == 'right':
+            self.active_pane = 'left'
+            self.window.file_list_left.setFocus()
+            self.update_pane_styles()
+        elif self.active_pane == 'left':
+            self.active_pane = 'sidebar'
+            self.window.sidebar.setFocus()
+            self.update_pane_styles()
+    
+    def update_pane_styles(self) -> None:
+        """Update visual styles to highlight the active pane."""
+        # Reset all pane styles
+        self.window.sidebar.setStyleSheet("")
+        self.window.file_list_left.setStyleSheet("")
+        self.window.file_list_right.setStyleSheet("")
+        
+        # Highlight active pane with a border using theme color
+        active_style = self.window.themes.generate_active_pane_style()
+        
+        pane_names = {
+            'sidebar': 'Sidebar',
+            'left': 'Left Pane',
+            'right': 'Right Pane'
+        }
+        
+        if self.active_pane == 'sidebar':
+            self.window.sidebar.setStyleSheet(active_style)
+        elif self.active_pane == 'left':
+            self.window.file_list_left.setStyleSheet(active_style)
+        elif self.active_pane == 'right':
+            self.window.file_list_right.setStyleSheet(active_style)
+        
+        # Update status bar with focused pane info
+        self.window.status_bar.showMessage(
+            f"Active: {pane_names[self.active_pane]} | "
+            f"Use Ctrl+Left/Right to switch panes"
+        )
+    
+    def on_pane_focused(self, pane: str, event) -> None:
+        """Handle pane focus event."""
+        self.active_pane = pane
+        self.update_pane_styles()
+        # Call the original focusInEvent
+        if pane == 'sidebar':
+            QTreeWidget.focusInEvent(self.window.sidebar, event)
+        else:
+            file_list = self.get_file_list(pane)
+            QTreeWidget.focusInEvent(file_list, event)
