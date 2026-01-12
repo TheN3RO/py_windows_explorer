@@ -2,6 +2,7 @@
 Application settings and configuration management.
 """
 import json
+import os
 from pathlib import Path
 from typing import Dict, List, Optional, Any
 
@@ -258,6 +259,3 @@ class Settings:
     def clear_favorite_folders(self) -> None:
         """Clear all favorite folders."""
         self.settings["favorite_folders"] = []
-
-
-import os

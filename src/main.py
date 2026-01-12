@@ -6,6 +6,7 @@ from pathlib import Path
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtCore import Qt
 
+from src.config.themes import Themes
 from src.ui.main_window import MainWindow
 
 
@@ -20,6 +21,11 @@ def main():
     app.setApplicationName("Python Windows Explorer")
     app.setOrganizationName("TheN3RO")
     
+    # Initialize and apply theme
+    themes = Themes()
+    themes.set_theme("dark")  # Use dark theme
+    app.setStyleSheet(themes.generate_stylesheet())
+    
     # Check for command line arguments (path from context menu)
     initial_path = None
     if len(sys.argv) > 1:
@@ -29,7 +35,7 @@ def main():
             initial_path = path
     
     # Create and show main window
-    window = MainWindow(initial_path)
+    window = MainWindow(initial_path, themes)
     window.show()
     
     sys.exit(app.exec())

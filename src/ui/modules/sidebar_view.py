@@ -26,6 +26,8 @@ class SidebarView(QTreeWidget):
         self.settings = settings
         self.icon_provider = QFileIconProvider()
         
+        self.setObjectName("sidebar")
+        
         # Configure widget
         self.setMaximumWidth(250)
         self.setMinimumWidth(180)

@@ -9,8 +9,10 @@ from PyQt6.QtWidgets import (
     QFileDialog, QComboBox, QTreeWidget
 )
 from PyQt6.QtGui import QAction, QKeySequence, QIcon
+from PyQt6.QtCore import QPropertyAnimation, QEasingCurve
 
 from src.config.settings import Settings
+from src.config.themes import Themes
 from src.core.launcher import FileLauncher
 from src.core.sorter import SortCriteria, SortOrder, GroupCriteria
 from src.ui.modules.file_list_view import FileListView
@@ -22,11 +24,12 @@ from src.winapi.shell_ops import ShellOperations
 class MainWindow(QMainWindow):
     """Main application window."""
     
-    def __init__(self, initial_path: Optional[Path] = None):
+    def __init__(self, initial_path: Optional[Path] = None, themes: Optional[Themes] = None):
         super().__init__()
         
         # Initialize components
         self.settings = Settings()
+        self.themes = themes if themes else Themes()
         self.file_launcher = FileLauncher(self.settings)
         self.shell_ops = ShellOperations()
         
@@ -50,7 +53,6 @@ class MainWindow(QMainWindow):
         
         self._setup_ui()
         self._create_menu_bar()
-        self._create_toolbar()
         self._create_status_bar()
         self._connect_signals()
         self._restore_window_state()
@@ -88,70 +90,9 @@ class MainWindow(QMainWindow):
         right_side_layout.setContentsMargins(0, 0, 0, 0)
         right_side_layout.setSpacing(0)
         
-        # Navigation toolbar
-        nav_toolbar = QHBoxLayout()
-        nav_toolbar.setContentsMargins(5, 5, 5, 5)
-        
-        # Back button with icon
-        self.btn_back = QPushButton()
-        back_icon_path = Path(__file__).parent.parent / "assets" / "icon" / "angle-square-left.png"
-        self.btn_back.setIcon(QIcon(str(back_icon_path)))
-        self.btn_back.setToolTip("Go back (Alt+Left)")
-        self.btn_back.setEnabled(False)
-        self.btn_back.setFlat(True)
-        self.btn_back.setStyleSheet("QPushButton { border: none; }")
-        nav_toolbar.addWidget(self.btn_back)
-        
-        # Forward button with icon
-        self.btn_forward = QPushButton()
-        forward_icon_path = Path(__file__).parent.parent / "assets" / "icon" / "angle-square-right.png"
-        self.btn_forward.setIcon(QIcon(str(forward_icon_path)))
-        self.btn_forward.setToolTip("Go forward (Alt+Right)")
-        self.btn_forward.setEnabled(False)
-        self.btn_forward.setFlat(True)
-        self.btn_forward.setStyleSheet("QPushButton { border: none; }")
-        nav_toolbar.addWidget(self.btn_forward)
-        
-        nav_toolbar.addStretch()
-        right_side_layout.addLayout(nav_toolbar)
-        
-        # Collapsible search/filter panel
-        self.search_toggle_btn = QPushButton("▼ Show Search/Filter Options")
-        self.search_toggle_btn.setCheckable(True)
-        self.search_toggle_btn.setMaximumHeight(30)
-        right_side_layout.addWidget(self.search_toggle_btn)
-        
-        # Search panel widget (initially hidden)
-        self.search_panel = QWidget()
-        search_layout = QVBoxLayout(self.search_panel)
-        search_layout.setContentsMargins(5, 5, 5, 5)
-        
-        # Search controls
-        search_controls = QHBoxLayout()
-        
-        search_controls.addWidget(QLabel("Search:"))
-        self.search_bar = QLineEdit()
-        self.search_bar.setPlaceholderText("Filter by name...")
-        search_controls.addWidget(self.search_bar)
-        
-        search_controls.addWidget(QLabel("Sort:"))
-        self.sort_combo = QComboBox()
-        self.sort_combo.addItems([
-            "Name", "Size", "Modified Date", "Created Date", "Extension", "Type"
-        ])
-        search_controls.addWidget(self.sort_combo)
-        
-        search_controls.addWidget(QLabel("Group:"))
-        self.group_combo = QComboBox()
-        self.group_combo.addItems([
-            "None", "Type", "Extension", "Modified Date", "Size"
-        ])
-        search_controls.addWidget(self.group_combo)
-        
-        search_layout.addLayout(search_controls)
-        
-        self.search_panel.setVisible(False)
-        right_side_layout.addWidget(self.search_panel)
+        # Create and add navigation toolbar with search panel
+        nav_toolbar_container = self._create_navigation_toolbar()
+        right_side_layout.addWidget(nav_toolbar_container)
         
         # Create dual-pane layout
         panes_layout = QHBoxLayout()
@@ -299,13 +240,82 @@ class MainWindow(QMainWindow):
         about_action.triggered.connect(self._show_about)
         help_menu.addAction(about_action)
     
-    def _create_toolbar(self) -> None:
-        """Create the toolbar."""
-        toolbar = QToolBar("Main Toolbar")
+    def _create_navigation_toolbar(self) -> QWidget:
+        """Create the navigation toolbar with search panel."""
+        # Create toolbar
+        toolbar = QToolBar("Navigation Toolbar")
         toolbar.setMovable(False)
-        self.addToolBar(toolbar)
         
-        # Add toolbar actions here if needed
+        # Back button with icon
+        self.btn_back = QPushButton()
+        back_icon_path = Path(__file__).parent.parent / "assets" / "icon" / "angle-square-left.png"
+        self.btn_back.setIcon(QIcon(str(back_icon_path)))
+        self.btn_back.setToolTip("Go back (Alt+Left)")
+        self.btn_back.setEnabled(False)
+        self.btn_back.setFlat(True)
+        self.btn_back.setStyleSheet("QPushButton { border: none; }")
+        toolbar.addWidget(self.btn_back)
+        
+        # Forward button with icon
+        self.btn_forward = QPushButton()
+        forward_icon_path = Path(__file__).parent.parent / "assets" / "icon" / "angle-square-right.png"
+        self.btn_forward.setIcon(QIcon(str(forward_icon_path)))
+        self.btn_forward.setToolTip("Go forward (Alt+Right)")
+        self.btn_forward.setEnabled(False)
+        self.btn_forward.setFlat(True)
+        self.btn_forward.setStyleSheet("QPushButton { border: none; }")
+        toolbar.addWidget(self.btn_forward)
+        
+        # Add spacer
+        # toolbar.addSeparator()
+        
+        # Collapsible search/filter toggle button
+        self.search_toggle_btn = QPushButton()
+        filter_icon_path = Path(__file__).parent.parent / "assets" / "icon" / "filter.png"
+        self.search_toggle_btn.setIcon(QIcon(str(filter_icon_path)))
+        self.search_toggle_btn.setToolTip("Show Search/Filter Options")
+        self.search_toggle_btn.setCheckable(True)
+        self.search_toggle_btn.setMaximumHeight(30)
+        toolbar.addWidget(self.search_toggle_btn)
+        
+        # Create search panel next to filter button
+        self._create_search_panel()
+        toolbar.addWidget(self.search_panel)
+        
+        return toolbar
+    
+    def _create_search_panel(self) -> None:
+        """Create the search/filter panel."""
+        # Search panel widget
+        self.search_panel = QWidget()
+        self.search_panel.setMaximumWidth(0)  # Start collapsed
+        search_layout = QHBoxLayout(self.search_panel)
+        search_layout.setContentsMargins(5, 5, 5, 5)
+        
+        # Search controls in one horizontal line
+        search_layout.addWidget(QLabel("Search:"))
+        self.search_bar = QLineEdit()
+        self.search_bar.setPlaceholderText("Filter by name...")
+        search_layout.addWidget(self.search_bar)
+        
+        search_layout.addWidget(QLabel("Sort:"))
+        self.sort_combo = QComboBox()
+        self.sort_combo.addItems([
+            "Name", "Size", "Modified Date", "Created Date", "Extension", "Type"
+        ])
+        search_layout.addWidget(self.sort_combo)
+        
+        search_layout.addWidget(QLabel("Group:"))
+        self.group_combo = QComboBox()
+        self.group_combo.addItems([
+            "None", "Type", "Extension", "Modified Date", "Size"
+        ])
+        search_layout.addWidget(self.group_combo)
+        
+        # Create animation for showing/hiding
+        self.search_panel_animation = QPropertyAnimation(self.search_panel, b"maximumWidth")
+        self.search_panel_animation.setDuration(200)  # 200ms animation
+        self.search_panel_animation.setEasingCurve(QEasingCurve.Type.InOutQuad)
     
     def _create_status_bar(self) -> None:
         """Create the status bar."""
@@ -354,12 +364,15 @@ class MainWindow(QMainWindow):
         self.group_combo.currentIndexChanged.connect(self._on_group_changed)
     
     def _toggle_search_panel(self, checked: bool) -> None:
-        """Toggle the visibility of the search panel."""
-        self.search_panel.setVisible(checked)
+        """Toggle the visibility of the search panel with animation."""
         if checked:
-            self.search_toggle_btn.setText("▲ Hide Search/Filter Options")
+            self.search_panel_animation.setStartValue(0)
+            self.search_panel_animation.setEndValue(600)
+            self.search_panel_animation.start()
         else:
-            self.search_toggle_btn.setText("▼ Show Search/Filter Options")
+            self.search_panel_animation.setStartValue(600)
+            self.search_panel_animation.setEndValue(0)
+            self.search_panel_animation.start()
     
     def _get_active_file_list(self) -> FileListView:
         """Get the currently active file list view."""
@@ -367,7 +380,7 @@ class MainWindow(QMainWindow):
             return self.file_list_left
         elif self.active_pane == 'right':
             return self.file_list_right
-        else:  # sidebar case, default to left
+        else:  
             return self.file_list_left
     
     def _get_file_list(self, pane: str) -> FileListView:
@@ -401,16 +414,13 @@ class MainWindow(QMainWindow):
         self._set_current_path(pane, path)
         address_bar.setText(str(path))
         
-        # Save last path for left pane
         if pane == 'left':
             self.settings.set_last_path(str(path))
         
-        # Add to recent folders and refresh sidebar
         self.settings.add_recent_folder(str(path))
         self.settings.save()
         self.sidebar.refresh()
         
-        # Add to history
         if add_to_history:
             self._add_to_history(pane, path)
         
@@ -780,8 +790,8 @@ class MainWindow(QMainWindow):
         self.file_list_left.setStyleSheet("")
         self.file_list_right.setStyleSheet("")
         
-        # Highlight active pane with a border - use QTreeWidget selector to avoid affecting scrollbars
-        active_style = "QTreeWidget { border: 2px solid #0078D4; }"
+        # Highlight active pane with a border using theme color
+        active_style = self.themes.generate_active_pane_style()
         
         pane_names = {
             'sidebar': 'Sidebar',
