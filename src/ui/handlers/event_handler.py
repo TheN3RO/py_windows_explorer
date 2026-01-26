@@ -89,7 +89,19 @@ class EventHandler:
         if path.is_dir():
             self.window.navigation_handler.navigate_to(path, pane)
         elif path.is_file():
-            self.window.file_launcher.open_file(path)
+            # TODO: Handle file opening with registered editors and get from settings
+            auto_select_editor = self.window.settings.get_auto_select_editor()
+            # Automatically open files with the first matching editor instead of showing editor selection menu
+            if auto_select_editor:
+                pass
+            # Check if there's a registered editor for this file extension
+            editors = self.window.file_launcher.get_available_editors_for_file(path)
+            if editors:
+                # Open with the first matching editor
+                self.window.file_launcher.open_file(path, editors[0])
+            else:
+                # Open with default system application
+                self.window.file_launcher.open_file(path)
     
     def on_item_selected(self, path: Path, pane: str) -> None:
         """Handle item selection."""

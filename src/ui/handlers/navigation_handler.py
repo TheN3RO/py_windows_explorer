@@ -29,8 +29,8 @@ class NavigationHandler:
         self.window.pane_manager.set_current_path(pane, path)
         address_bar.setText(str(path))
         
-        if pane == 'left':
-            self.window.settings.set_last_path(str(path))
+        # Save last path for the specific pane
+        self.window.settings.set_last_path(str(path), pane)
         
         self.window.settings.add_recent_folder(str(path))
         self.window.settings.save()

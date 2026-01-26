@@ -2,10 +2,10 @@
 from pathlib import Path
 from PyQt6.QtWidgets import (
     QToolBar, QWidget, QPushButton, QLabel, 
-    QLineEdit, QComboBox, QHBoxLayout
+    QLineEdit, QComboBox, QHBoxLayout, QInputDialog, QMenu
 )
-from PyQt6.QtGui import QIcon, QShortcut, QKeySequence
-from PyQt6.QtCore import QPropertyAnimation, QEasingCurve, pyqtSignal, QSize
+from PyQt6.QtGui import QIcon, QShortcut, QKeySequence, QAction
+from PyQt6.QtCore import QPropertyAnimation, QEasingCurve, pyqtSignal, QSize, Qt
 from src.core.sorter import SortCriteria, SortOrder, GroupCriteria
 
 
@@ -196,6 +196,7 @@ class ToolbarView(QToolBar):
         self.btn_add_new.setFixedSize(QSize(24, 24))
         self.btn_add_new.setFlat(True)
         self.btn_add_new.setToolTip("Add New Item (Ctrl+N)")
+        self.btn_add_new.clicked.connect(self._on_create_new_clicked)
         actions_layout.addWidget(self.btn_add_new)
         
         self.btn_refresh = QPushButton()
@@ -205,6 +206,7 @@ class ToolbarView(QToolBar):
         self.btn_refresh.setFixedSize(QSize(24, 24))
         self.btn_refresh.setFlat(True)
         self.btn_refresh.setToolTip("Refresh (F5)")
+        self.btn_refresh.clicked.connect(self._on_refresh_clicked)
         actions_layout.addWidget(self.btn_refresh)
 
     def _create_search_panel(self) -> None:
@@ -266,6 +268,14 @@ class ToolbarView(QToolBar):
         # Rename - F2
         rename_shortcut = QShortcut(QKeySequence("F2"), self.parent_window)
         rename_shortcut.activated.connect(self._on_rename_clicked)
+        
+        # Refresh - F5
+        refresh_shortcut = QShortcut(QKeySequence("F5"), self.parent_window)
+        refresh_shortcut.activated.connect(self._on_refresh_clicked)
+        
+        # Add New - Ctrl+N
+        new_shortcut = QShortcut(QKeySequence.StandardKey.New, self.parent_window)
+        new_shortcut.activated.connect(self._on_create_new_clicked)
     
     def toggle_search_panel(self, checked: bool) -> None:
         """Toggle the visibility of the search panel with animation."""
@@ -413,7 +423,6 @@ class ToolbarView(QToolBar):
         if not self.parent_window or not hasattr(self.parent_window, 'pane_manager'):
             return
         
-        file_list = self.parent_window.pane_manager.get_active_file_list()
         pane = self.parent_window.pane_manager.active_pane
         current_path = self.parent_window.pane_manager.get_current_path(pane)
         
@@ -421,8 +430,7 @@ class ToolbarView(QToolBar):
             success = self.parent_window.shell_ops.paste_from_clipboard(current_path)
             if success:
                 self.parent_window.status_bar.showMessage("Pasted successfully")
-                # Refresh the file list
-                file_list.load_directory(current_path)
+                self.parent_window.pane_manager.refresh_all()
             else:
                 self.parent_window.status_bar.showMessage("Paste failed or clipboard is empty")
     
@@ -450,5 +458,118 @@ class ToolbarView(QToolBar):
         if len(selected_items) == 1:
             # Trigger inline rename in the file list
             file_list.start_rename_mode()
-        elif len(selected_items) > 1:
-            self.parent_window.status_bar.showMessage("Can only rename one item at a time")
+        elif len(selected_items) == 0:
+            self.parent_window.status_bar.showMessage("No file selected")
+        else:
+            self.parent_window.status_bar.showMessage("Can only rename one file at a time")
+
+    def _on_create_new_clicked(self) -> None:
+        """Handle create new item button click."""
+        if not self.parent_window or not hasattr(self.parent_window, 'pane_manager'):
+            return
+        
+        # Create a menu to choose between folder and file
+        menu = QMenu(self.parent_window)
+        
+        new_folder_action = QAction("New Folder", self.parent_window)
+        new_folder_action.triggered.connect(self._create_new_folder)
+        menu.addAction(new_folder_action)
+        
+        new_file_action = QAction("New File", self.parent_window)
+        new_file_action.triggered.connect(self._create_new_file)
+        menu.addAction(new_file_action)
+        
+        # Show menu at button position
+        menu.exec(self.btn_add_new.mapToGlobal(self.btn_add_new.rect().bottomLeft()))
+    
+    def _create_new_folder(self) -> None:
+        """Create a new folder in the current directory."""
+        if not self.parent_window or not hasattr(self.parent_window, 'pane_manager'):
+            return
+        
+        pane = self.parent_window.pane_manager.active_pane
+        current_path = self.parent_window.pane_manager.get_current_path(pane)
+        
+        # Prompt for folder name
+        folder_name, ok = QInputDialog.getText(
+            self.parent_window,
+            "New Folder",
+            "Enter folder name:",
+            QLineEdit.EchoMode.Normal,
+            "New Folder"
+        )
+        
+        if ok and folder_name:
+            try:
+                new_folder_path = current_path / folder_name
+                new_folder_path.mkdir(parents=True, exist_ok=False)
+                self.parent_window.status_bar.showMessage(f"Created folder: {folder_name}")
+                # Refresh and select the new folder
+                file_list = self.parent_window.pane_manager.get_active_file_list()
+                file_list.refresh(restore_selection=False)
+                # Select the newly created folder
+                self._select_item_by_path(file_list, new_folder_path)
+            except FileExistsError:
+                self.parent_window.status_bar.showMessage(f"Folder '{folder_name}' already exists")
+            except Exception as e:
+                self.parent_window.status_bar.showMessage(f"Failed to create folder: {str(e)}")
+    
+    def _create_new_file(self) -> None:
+        """Create a new file in the current directory."""
+        if not self.parent_window or not hasattr(self.parent_window, 'pane_manager'):
+            return
+        
+        pane = self.parent_window.pane_manager.active_pane
+        current_path = self.parent_window.pane_manager.get_current_path(pane)
+        
+        # Prompt for file name
+        file_name, ok = QInputDialog.getText(
+            self.parent_window,
+            "New File",
+            "Enter file name:",
+            QLineEdit.EchoMode.Normal,
+            "new_file.txt"
+        )
+        
+        if ok and file_name:
+            try:
+                new_file_path = current_path / file_name
+                new_file_path.touch(exist_ok=False)
+                self.parent_window.status_bar.showMessage(f"Created file: {file_name}")
+                # Refresh and select the new file
+                file_list = self.parent_window.pane_manager.get_active_file_list()
+                file_list.refresh(restore_selection=False)
+                # Select the newly created file
+                self._select_item_by_path(file_list, new_file_path)
+            except FileExistsError:
+                self.parent_window.status_bar.showMessage(f"File '{file_name}' already exists")
+            except Exception as e:
+                self.parent_window.status_bar.showMessage(f"Failed to create file: {str(e)}")
+
+    def _on_refresh_clicked(self) -> None:
+        """Handle refresh button click."""
+        if not self.parent_window or not hasattr(self.parent_window, 'pane_manager'):
+            return
+        
+        # Refresh the active pane (preserves selection)
+        self.parent_window.pane_manager.refresh_active_pane()
+    
+    def _select_item_by_path(self, file_list, item_path: Path) -> None:
+        """Select an item in the file list by its path.
+        
+        Args:
+            file_list: The FileListView instance.
+            item_path: Path of the item to select.
+        """
+        target_path_str = str(item_path)
+        
+        # Find and select the item
+        for i in range(file_list.topLevelItemCount()):
+            item = file_list.topLevelItem(i)
+            path_str = item.data(0, Qt.ItemDataRole.UserRole)
+            if path_str == target_path_str:
+                file_list.clearSelection()
+                item.setSelected(True)
+                file_list.setCurrentItem(item)
+                file_list.scrollToItem(item)
+                break
