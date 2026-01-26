@@ -22,12 +22,13 @@ class PaneManager:
         if initial_path and initial_path.exists():
             self.current_path_left = initial_path
             self.current_path_right = initial_path
-        elif window.settings.get_last_path():
-            self.current_path_left = Path(window.settings.get_last_path())
-            self.current_path_right = Path.home()
         else:
-            self.current_path_left = Path.home()
-            self.current_path_right = Path.home()
+            # Load saved paths for each pane
+            last_path_left = window.settings.get_last_path('left')
+            last_path_right = window.settings.get_last_path('right')
+            
+            self.current_path_left = Path(last_path_left) if last_path_left else Path.home()
+            self.current_path_right = Path(last_path_right) if last_path_right else Path.home()
     
     def get_active_file_list(self) -> 'FileListView':
         """Get the currently active file list view."""
@@ -56,6 +57,21 @@ class PaneManager:
             self.current_path_left = path
         else:
             self.current_path_right = path
+    
+    def refresh_all(self) -> None:
+        """Refresh the specified panes' file lists."""
+        panes = ['left', 'right']
+        for pane in panes:
+            file_list = self.get_file_list(pane)
+            file_list.refresh(restore_selection=True)
+        self.window.status_bar.showMessage("Refreshed Panes: " + ", ".join(panes).capitalize())
+
+    def refresh_active_pane(self) -> None:
+        """Refresh the currently active pane's file list."""
+        if self.active_pane in ('left', 'right'):
+            file_list = self.get_active_file_list()
+            file_list.refresh(restore_selection=True)
+            self.window.status_bar.showMessage(f"Refreshed {self.active_pane.capitalize()} Pane")
     
     def switch_to_next_pane(self) -> None:
         """Switch to the next pane (sidebar -> left -> right -> sidebar)."""

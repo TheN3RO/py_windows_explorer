@@ -106,7 +106,8 @@ class ContextMenuHandler:
         
         if reply == QMessageBox.StandardButton.Yes:
             if self.window.shell_ops.send_to_recycle_bin(path):
-                self.window.menu_handler.refresh()
+                file_list = self.window.pane_manager.get_active_file_list()
+                file_list.refresh()
                 self.window.status_bar.showMessage(f"Moved '{path.name}' to Recycle Bin")
             else:
                 QMessageBox.warning(self.window, "Error", "Failed to delete item")

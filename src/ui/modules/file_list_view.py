@@ -4,9 +4,9 @@ File list view widget for displaying files and directories.
 from pathlib import Path
 from typing import List
 from PyQt6.QtWidgets import (
-    QTreeWidget, QTreeWidgetItem, QHeaderView
+    QTreeWidget, QTreeWidgetItem, QHeaderView, QMessageBox, QStyledItemDelegate, QLineEdit
 )
-from PyQt6.QtCore import Qt, pyqtSignal, QFileInfo
+from PyQt6.QtCore import Qt, pyqtSignal, QFileInfo, QTimer
 from PyQt6.QtWidgets import QFileIconProvider
 
 from src.core.file_manager import FileSystemItem, FileManager
@@ -28,6 +28,8 @@ class FileListView(QTreeWidget):
         self.file_manager = FileManager()
         self.icon_provider = QFileIconProvider()
         self.current_items: List[FileSystemItem] = []
+        self._renaming_item = None  # Track item being renamed
+        self._original_name = None  # Store original name for comparison
         
         # Configure tree widget
         self.setColumnCount(4)
@@ -131,8 +133,17 @@ class FileListView(QTreeWidget):
         if self.file_manager.set_path(path):
             self.refresh()
     
-    def refresh(self) -> None:
-        """Refresh the file list."""
+    def refresh(self, restore_selection: bool = True) -> None:
+        """Refresh the file list.
+        
+        Args:
+            restore_selection: If True, restore previously selected item after refresh.
+        """
+        # Remember selected items before clearing
+        selected_paths = []
+        if restore_selection:
+            selected_paths = self.get_selected_paths()
+        
         self.clear()
         self.current_items = self.file_manager.get_items()
         
@@ -148,8 +159,11 @@ class FileListView(QTreeWidget):
         for item in self.current_items:
             self._add_item_to_tree(item)
         
-        # Auto-select first item if available
-        if self.topLevelItemCount() > 0:
+        # Restore selection if requested
+        if restore_selection and selected_paths:
+            self._restore_selection(selected_paths)
+        elif self.topLevelItemCount() > 0:
+            # Auto-select first item if no previous selection
             self.setCurrentItem(self.topLevelItem(0))
     
     def _add_item_to_tree(self, item: FileSystemItem) -> None:
@@ -215,6 +229,39 @@ class FileListView(QTreeWidget):
                 paths.append(Path(path_str))
         return paths
     
+    def _restore_selection(self, paths: List[Path]) -> None:
+        """Restore selection for the given paths.
+        
+        Args:
+            paths: List of paths to select.
+        """
+        if not paths:
+            return
+        
+        # Convert paths to strings for comparison
+        path_strings = {str(p) for p in paths}
+        items_to_select = []
+        
+        # Find items matching the paths
+        for i in range(self.topLevelItemCount()):
+            item = self.topLevelItem(i)
+            path_str = item.data(0, Qt.ItemDataRole.UserRole)
+            if path_str in path_strings:
+                items_to_select.append(item)
+        
+        # Select found items
+        if items_to_select:
+            self.clearSelection()
+            for item in items_to_select:
+                item.setSelected(True)
+            # Set focus to first selected item
+            self.setCurrentItem(items_to_select[0])
+            self.scrollToItem(items_to_select[0])
+        else:
+            # If no items found, select first item
+            if self.topLevelItemCount() > 0:
+                self.setCurrentItem(self.topLevelItem(0))
+    
     def sort_by_criteria(self, criteria: SortCriteria, order: SortOrder) -> None:
         """Sort items by specified criteria."""
         self.current_items = FileSorter.sort_items(
@@ -273,3 +320,151 @@ class FileListView(QTreeWidget):
         for item in self.current_items:
             if pattern_lower in item.name.lower():
                 self._add_item_to_tree(item)
+    
+    def start_rename_mode(self) -> None:
+        """Start inline rename mode for the selected file (Windows-like behavior).
+        
+        Only works with single file selection. Opens inline editor with
+        only the filename stem selected (extension not selected).
+        """
+        selected_items = self.selectedItems()
+        
+        if not selected_items or len(selected_items) != 1:
+            return
+        
+        item = selected_items[0]
+        path_str = item.data(0, Qt.ItemDataRole.UserRole)
+        
+        if not path_str:
+            return
+        
+        file_path = Path(path_str)
+        
+        # Store the item being renamed and original name
+        self._renaming_item = item
+        self._original_name = item.text(0)
+        
+        # Create a QLineEdit for editing
+        edit = QLineEdit()
+        edit.setText(item.text(0))
+        
+        # Select only the filename stem (not extension)
+        stem_length = len(file_path.stem)
+        edit.setSelection(0, stem_length)
+        
+        # Connect return pressed to save the rename
+        edit.returnPressed.connect(lambda: self._finish_rename(item, edit))
+        
+        # Connect focus out to cancel
+        edit.editingFinished.connect(lambda: self._cancel_rename(item, edit))
+        
+        # Set the widget
+        self.setItemWidget(item, 0, edit)
+        edit.setFocus()
+    
+    def _finish_rename(self, item: QTreeWidgetItem, edit: QLineEdit) -> None:
+        """Finish the rename operation.
+        
+        Args:
+            item: The item being renamed.
+            edit: The line edit widget.
+        """
+        # Disconnect signals to prevent double-triggering
+        try:
+            edit.returnPressed.disconnect()
+            edit.editingFinished.disconnect()
+        except:
+            pass
+        
+        # Get the new name
+        new_name = edit.text().strip()
+        
+        # Remove the editor widget
+        self.setItemWidget(item, 0, None)
+        
+        # Get the old path
+        path_str = item.data(0, Qt.ItemDataRole.UserRole)
+        if not path_str:
+            return
+        
+        old_path = Path(path_str)
+        old_name = self._original_name or old_path.name
+        
+        # Reset original name
+        self._original_name = None
+        self._renaming_item = None
+        
+        # If name didn't change, do nothing
+        if new_name == old_name or not new_name:
+            return
+        
+        # Validate new name
+        if '/' in new_name or '\\\\' in new_name:
+            QMessageBox.warning(
+                self,
+                "Invalid Name",
+                "The filename contains invalid characters."
+            )
+            return
+        
+        # Check if file with new name already exists
+        new_path = old_path.parent / new_name
+        if new_path.exists():
+            QMessageBox.warning(
+                self,
+                "File Exists",
+                f"A file named '{new_name}' already exists."
+            )
+            return
+        
+        # Perform the rename
+        try:
+            old_path.rename(new_path)
+            # Update the stored path
+            item.setData(0, Qt.ItemDataRole.UserRole, str(new_path))
+            # Update the displayed name
+            item.setText(0, new_name)
+            # Refresh to update the list and maintain selection
+            self.refresh(restore_selection=False)
+            self._restore_selection([new_path])
+            
+            # Show success in status bar
+            if self.parent():
+                window = self.window()
+                if hasattr(window, 'status_bar'):
+                    window.status_bar.showMessage(f"Renamed to '{new_name}'")
+        except Exception as e:
+            QMessageBox.critical(
+                self,
+                "Rename Failed",
+                f"Failed to rename file: {str(e)}"
+            )
+    
+    def _cancel_rename(self, item: QTreeWidgetItem, edit: QLineEdit) -> None:
+        """Cancel the rename operation.
+        
+        Args:
+            item: The item being renamed.
+            edit: The line edit widget.
+        """
+        # Check if we're still in rename mode
+        if self._renaming_item is None:
+            return
+        
+        # Disconnect signals to prevent issues
+        try:
+            edit.returnPressed.disconnect()
+            edit.editingFinished.disconnect()
+        except:
+            pass
+        
+        # Only cancel if the widget still exists
+        try:
+            if self.itemWidget(item, 0) == edit:
+                self.setItemWidget(item, 0, None)
+        except RuntimeError:
+            # Item has been deleted, ignore
+            pass
+        
+        self._original_name = None
+        self._renaming_item = None

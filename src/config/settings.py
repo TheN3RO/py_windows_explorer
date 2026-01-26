@@ -25,7 +25,8 @@ class Settings:
             "x": 100,
             "y": 100
         },
-        "last_path": "",
+        "last_path_left": "",
+        "last_path_right": "",
         "theme": "system",
         "recent_folders": [],
         "favorite_folders": [],
@@ -173,13 +174,27 @@ class Settings:
             "y": y
         }
     
-    def get_last_path(self) -> str:
-        """Get last visited directory path."""
-        return self.settings.get("last_path", "")
+    def get_last_path(self, pane: str = "left") -> str:
+        """Get last visited directory path for a specific pane.
+        
+        Args:
+            pane: Which pane ('left' or 'right')
+            
+        Returns:
+            Last path for the specified pane
+        """
+        key = f"last_path_{pane}"
+        return self.settings.get(key, "")
     
-    def set_last_path(self, path: str) -> None:
-        """Save last visited directory path."""
-        self.settings["last_path"] = path
+    def set_last_path(self, path: str, pane: str = "left") -> None:
+        """Save last visited directory path for a specific pane.
+        
+        Args:
+            path: Directory path to save
+            pane: Which pane ('left' or 'right')
+        """
+        key = f"last_path_{pane}"
+        self.settings[key] = path
     
     # Sorting and grouping
     def get_sort_settings(self) -> Dict[str, str]:

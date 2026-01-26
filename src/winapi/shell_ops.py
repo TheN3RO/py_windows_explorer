@@ -1,12 +1,10 @@
 """
 Windows shell operations using pywin32.
 """
-import os
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import Optional
 import win32api
 import win32con
-import win32gui
 import pywintypes
 from send2trash import send2trash as _send2trash
 
@@ -27,7 +25,6 @@ class ShellOperations:
             Icon handle or None if failed
         """
         try:
-            import win32ui
             from win32com.shell import shell, shellcon
             
             flags = shellcon.SHGFI_ICON
@@ -131,30 +128,22 @@ class ShellOperations:
             if isinstance(paths, (str, Path)):
                 paths = [paths]
             
-            # If it's a string (text), use the old text-based copy
-            if len(paths) == 1 and isinstance(paths[0], str) and not os.path.exists(paths[0]):
-                import win32clipboard
-                win32clipboard.OpenClipboard()
-                win32clipboard.EmptyClipboard()
-                win32clipboard.SetClipboardText(paths[0], win32con.CF_UNICODETEXT)
-                win32clipboard.CloseClipboard()
-                return True
-            
-            # For file paths, use shell file operations
-            from win32com.shell import shell, shellcon
             import win32clipboard
+            import struct
             
             # Convert paths to absolute strings
             file_list = [str(Path(p).resolve()) for p in paths]
             
-            # Create file list for clipboard
-            data = '\0'.join(file_list) + '\0\0'
+            # Create file list for clipboard with DROPFILES header
+            data_content = '\0'.join(file_list) + '\0\0'
+            dropfiles_header = struct.pack("I IIII", 20, 0, 0, 0, 1)
+            data = dropfiles_header + data_content.encode('utf-16le')
             
             win32clipboard.OpenClipboard()
             win32clipboard.EmptyClipboard()
             
             # Set the file drop effect
-            win32clipboard.SetClipboardData(win32clipboard.CF_HDROP, data.encode('utf-16le'))
+            win32clipboard.SetClipboardData(win32clipboard.CF_HDROP, data)
             
             win32clipboard.CloseClipboard()
             return True
@@ -177,7 +166,6 @@ class ShellOperations:
             if isinstance(paths, (str, Path)):
                 paths = [paths]
             
-            from win32com.shell import shell, shellcon
             import win32clipboard
             import struct
             
@@ -185,13 +173,15 @@ class ShellOperations:
             file_list = [str(Path(p).resolve()) for p in paths]
             
             # Create file list for clipboard
-            data = '\0'.join(file_list) + '\0\0'
+            data_content = '\0'.join(file_list) + '\0\0'
+            dropfiles_header = struct.pack("I IIII", 20, 0, 0, 0, 1)
+            data = dropfiles_header + data_content.encode('utf-16le')
             
             win32clipboard.OpenClipboard()
             win32clipboard.EmptyClipboard()
             
             # Set the file drop effect
-            win32clipboard.SetClipboardData(win32clipboard.CF_HDROP, data.encode('utf-16le'))
+            win32clipboard.SetClipboardData(win32clipboard.CF_HDROP, data)
             
             # Set preferred drop effect to MOVE (cut)
             # DROPEFFECT_MOVE = 2
@@ -229,12 +219,8 @@ class ShellOperations:
                     return False
                 
                 # Get the clipboard data
-                data = win32clipboard.GetClipboardData(win32clipboard.CF_HDROP)
-                
-                # Parse the file list
-                # The data format is: file1\0file2\0file3\0\0
-                file_list = data.decode('utf-16le').rstrip('\0').split('\0')
-                
+                file_list = win32clipboard.GetClipboardData(win32clipboard.CF_HDROP)
+        
                 # Check if it's a cut operation (move) or copy
                 is_cut = False
                 try:
