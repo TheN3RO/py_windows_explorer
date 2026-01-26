@@ -13,6 +13,7 @@ class Settings:
     DEFAULT_SETTINGS = {
         "editors": {},
         "editor_associations": {},
+        "auto_select_editor": True,
         "show_hidden_files": False,
         "show_system_files": False,
         "sort_criteria": "name",
@@ -142,6 +143,14 @@ class Settings:
         associations[editor_name] = [ext.lower() for ext in extensions]
         self.settings["editor_associations"] = associations
         return True
+    
+    def get_auto_select_editor(self) -> bool:
+        """Check if editor should be auto-selected on file open."""
+        return self.settings.get("auto_select_editor", True)
+    
+    def set_auto_select_editor(self, value: bool) -> None:
+        """Set whether to auto-select editor on file open."""
+        self.settings["auto_select_editor"] = value
     
     # Display preferences
     def get_show_hidden_files(self) -> bool:

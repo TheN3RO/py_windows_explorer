@@ -3,6 +3,7 @@ Event handler for managing signal connections and event handling.
 """
 from pathlib import Path
 from typing import TYPE_CHECKING
+from PyQt6.QtWidgets import QInputDialog
 
 if TYPE_CHECKING:
     from src.ui.main_window import MainWindow
@@ -89,16 +90,19 @@ class EventHandler:
         if path.is_dir():
             self.window.navigation_handler.navigate_to(path, pane)
         elif path.is_file():
-            # TODO: Handle file opening with registered editors and get from settings
+            # Handle file opening with registered editors based on settings
             auto_select_editor = self.window.settings.get_auto_select_editor()
-            # Automatically open files with the first matching editor instead of showing editor selection menu
-            if auto_select_editor:
-                pass
-            # Check if there's a registered editor for this file extension
             editors = self.window.file_launcher.get_available_editors_for_file(path)
+            
             if editors:
-                # Open with the first matching editor
-                self.window.file_launcher.open_file(path, editors[0])
+                if auto_select_editor:
+                    # Automatically open with the first matching editor
+                    self.window.file_launcher.open_file(path, editors[0])
+                else:
+                    # Show editor selection dialog
+                    selected_editor = self._show_editor_selection_dialog(path, editors)
+                    if selected_editor:
+                        self.window.file_launcher.open_file(path, selected_editor)
             else:
                 # Open with default system application
                 self.window.file_launcher.open_file(path)
@@ -121,6 +125,26 @@ class EventHandler:
                 return f"{size:.1f} {unit}"
             size /= 1024.0
         return f"{size:.1f} PB"
+    
+    def _show_editor_selection_dialog(self, path: Path, editors: list) -> str:
+        """Show dialog to select an editor for opening the file.
+        
+        Args:
+            path: Path to the file being opened
+            editors: List of available editor names
+            
+        Returns:
+            Selected editor name or None if cancelled
+        """
+        editor, ok = QInputDialog.getItem(
+            self.window,
+            "Select Editor",
+            f"Choose an editor to open '{path.name}':",
+            editors,
+            0,
+            False
+        )
+        return editor if ok else None
     
     def update_toolbar_actions_visibility(self, pane: str = None) -> None:
         """Update toolbar action buttons visibility based on selection."""

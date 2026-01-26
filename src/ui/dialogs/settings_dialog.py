@@ -66,6 +66,13 @@ class SettingsDialog(QDialog):
         self.check_confirm_delete.setChecked(True)
         file_layout.addWidget(self.check_confirm_delete)
         
+        self.check_auto_select_editor = QCheckBox("Automatically select first matching editor")
+        self.check_auto_select_editor.setToolTip(
+            "When enabled, files will open with the first registered editor.\n"
+            "When disabled, you'll be prompted to choose an editor."
+        )
+        file_layout.addWidget(self.check_auto_select_editor)
+        
         layout.addWidget(file_group)
         layout.addStretch()
         
@@ -127,6 +134,9 @@ class SettingsDialog(QDialog):
     
     def _load_settings(self) -> None:
         """Load current settings into UI."""
+        # General settings
+        self.check_auto_select_editor.setChecked(self.settings.get_auto_select_editor())
+        
         # Display settings
         self.check_show_hidden.setChecked(self.settings.get_show_hidden_files())
         self.check_show_system.setChecked(self.settings.get_show_system_files())
@@ -209,6 +219,9 @@ class SettingsDialog(QDialog):
     
     def _save_settings(self) -> None:
         """Save all settings."""
+        # General settings
+        self.settings.set_auto_select_editor(self.check_auto_select_editor.isChecked())
+        
         # Display settings
         self.settings.set_show_hidden_files(self.check_show_hidden.isChecked())
         self.settings.set_show_system_files(self.check_show_system.isChecked())
