@@ -25,10 +25,6 @@ Szukasz instrukcji „dla użytkownika”? Zobacz: [INSTRUKCJA_UŻYTKOWANIA.md](
 - **Własne edytory** + skojarzenia rozszerzeń (np. Notepad++, VS Code).
 - **Otwieranie terminala**: preferuje Windows Terminal (`wt.exe`), fallback do `cmd.exe`.
 
-## Zrzuty ekranu
-
-Jeśli chcesz, mogę dodać sekcję ze screenami po dostarczeniu obrazów (np. do `docs/screenshots/`).
-
 ## Instalacja (dev / z kodu)
 
 ### 1) Utwórz środowisko i zainstaluj zależności
