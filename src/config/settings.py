@@ -482,7 +482,7 @@ class Settings:
         
         # Registry key for startup programs (current user, no admin required)
         reg_key_path = r"Software\Microsoft\Windows\CurrentVersion\Run"
-        app_name = "PyWindowsExplorer"
+        app_name = "Python Explorer"
         
         try:
             # Get the path to the Python executable and script

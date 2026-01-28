@@ -97,12 +97,6 @@ class MenuView(QMenuBar):
         settings_action.triggered.connect(self.open_settings)
         tools_menu.addAction(settings_action)
         
-        tools_menu.addSeparator()
-        
-        context_menu_action = QAction("Install Context Menu", self)
-        context_menu_action.triggered.connect(self.install_context_menu)
-        tools_menu.addAction(context_menu_action)
-        
         # Help menu
         help_menu = self.addMenu("&Help")
         
@@ -194,35 +188,6 @@ class MenuView(QMenuBar):
         
         self.parent_window.toggle_preview_pane(checked)
     
-    def install_context_menu(self) -> None:
-        """Install Windows context menu integration."""
-        if not self.parent_window:
-            return
-        
-        from src.winapi.context_menu import ContextMenuIntegration
-        
-        reply = QMessageBox.question(
-            self.parent_window,
-            "Install Context Menu",
-            "Install context menu for directories?\n\n"
-            "This will add 'Open with Python Explorer' to the right-click menu.",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-        )
-        
-        if reply == QMessageBox.StandardButton.Yes:
-            if ContextMenuIntegration.register_directory_context_menu(admin=False):
-                QMessageBox.information(
-                    self.parent_window,
-                    "Success",
-                    "Context menu installed successfully!"
-                )
-            else:
-                QMessageBox.warning(
-                    self.parent_window,
-                    "Error",
-                    "Failed to install context menu. Try running as administrator."
-                )
-    
     def show_about(self) -> None:
         """Show about dialog."""
         if not self.parent_window:
@@ -230,8 +195,8 @@ class MenuView(QMenuBar):
         
         QMessageBox.about(
             self.parent_window,
-            "About Python Windows Explorer",
-            "Python Windows Explorer v0.1.0\n\n"
+            "About Python Explorer",
+            "Python Explorer v1.0.0\n\n"
             "A fast file browser for Windows built with Python and PyQt6.\n\n"
             "© 2025 TheN3RO"
         )

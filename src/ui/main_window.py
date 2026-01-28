@@ -20,6 +20,7 @@ from src.ui.modules.menu_view import MenuView
 from src.ui.modules.toolbar_view import ToolbarView
 from src.ui.modules.preview_widget import PreviewWidget
 from src.winapi.shell_ops import ShellOperations
+from src.utils import get_asset_path
 
 # Import handlers
 from src.ui.handlers.navigation_handler import NavigationHandler
@@ -75,9 +76,9 @@ class MainWindow(QMainWindow):
     
     def _setup_ui(self) -> None:
         """Setup the user interface."""
-        self.setWindowTitle("Windows Explorer")
+        self.setWindowTitle("Python Explorer")
         self.setMinimumSize(1024, 600)
-        go_up_icon_path = Path(__file__).parent.parent / "assets" / "icon" / "level-up.png"
+        go_up_icon_path = get_asset_path("icon/level-up.png")
         
         # Central widget
         central_widget = QWidget()
@@ -239,7 +240,7 @@ class MainWindow(QMainWindow):
         self.tray_icon = QSystemTrayIcon(self)
         
         # Set tray icon (use app icon)
-        icon_path = Path(__file__).parent.parent / "assets" / "appicon.ico"
+        icon_path = get_asset_path("appicon.ico")
         if icon_path.exists():
             self.tray_icon.setIcon(QIcon(str(icon_path)))
         else:
@@ -262,7 +263,7 @@ class MainWindow(QMainWindow):
         tray_menu.addAction(exit_action)
         
         self.tray_icon.setContextMenu(tray_menu)
-        self.tray_icon.setToolTip("Windows Explorer")
+        self.tray_icon.setToolTip("Python Explorer")
         
         # Double-click to show window
         self.tray_icon.activated.connect(self._on_tray_icon_activated)
@@ -340,7 +341,7 @@ class MainWindow(QMainWindow):
             if not hasattr(self, '_tray_notification_shown'):
                 self._tray_notification_shown = True
                 self.tray_icon.showMessage(
-                    "Windows Explorer",
+                    "Python Explorer",
                     "Application minimized to tray. Use Win+Y to restore or right-click tray icon.",
                     QSystemTrayIcon.MessageIcon.Information,
                     2000
@@ -389,3 +390,32 @@ class MainWindow(QMainWindow):
             self.preview_widget.preview_file(path)
         else:
             self.preview_widget.show_not_previewable(path)
+    
+    def open_path_in_pane(self, path: Path, pane: str) -> None:
+        """Open a path in the specified pane.
+        
+        This is called from IPC when another instance requests to open a path.
+        
+        Args:
+            path: Path to open (directory)
+            pane: Which pane to open in ('left' or 'right')
+        """
+        if not path.exists():
+            return
+        
+        # If path is a file, use its parent directory
+        if path.is_file():
+            path = path.parent
+        
+        # Navigate to the path in the specified pane
+        self.navigation_handler.navigate_to(path, pane=pane)
+        
+        # Update the active pane
+        self.pane_manager.active_pane = pane
+        self.pane_manager.update_pane_styles()
+        
+        # Set focus to the target pane
+        if pane == 'left':
+            self.file_list_left.setFocus()
+        else:
+            self.file_list_right.setFocus()

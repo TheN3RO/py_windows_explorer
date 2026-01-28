@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtGui import QIcon, QShortcut, QKeySequence, QAction
 from PyQt6.QtCore import QPropertyAnimation, QEasingCurve, pyqtSignal, QSize, Qt
 from src.core.sorter import SortCriteria, SortOrder, GroupCriteria
+from src.utils import get_asset_path
 
 
 class ToolbarView(QToolBar):
@@ -53,7 +54,7 @@ class ToolbarView(QToolBar):
         """Setup toolbar widgets."""
         # Back button with icon
         self.btn_back = QPushButton()
-        back_icon_path = Path(__file__).parent.parent.parent / "assets" / "icon" / "arrow-small-left.png"
+        back_icon_path = get_asset_path("icon/arrow-small-left.png")
         self.btn_back.setIcon(QIcon(str(back_icon_path)))
         self.btn_back.setIconSize(QSize(16, 16))
         self.btn_back.setFixedSize(QSize(26, 26))
@@ -65,7 +66,7 @@ class ToolbarView(QToolBar):
         
         # Forward button with icon
         self.btn_forward = QPushButton()
-        forward_icon_path = Path(__file__).parent.parent.parent / "assets" / "icon" / "arrow-small-right.png"
+        forward_icon_path = get_asset_path("icon/arrow-small-right.png")
         self.btn_forward.setIcon(QIcon(str(forward_icon_path)))
         self.btn_forward.setIconSize(QSize(16, 16))
         self.btn_forward.setFixedSize(QSize(26, 26))
@@ -95,7 +96,7 @@ class ToolbarView(QToolBar):
 
         # Search/filter toggle button
         self.search_toggle_btn = QPushButton()
-        filter_icon_path = Path(__file__).parent.parent.parent / "assets" / "icon" / "filter.png"
+        filter_icon_path = get_asset_path("icon/filter.png")
         self.search_toggle_btn.setIcon(QIcon(str(filter_icon_path)))
         self.search_toggle_btn.setIconSize(QSize(14, 14))
         self.search_toggle_btn.setFixedSize(QSize(24, 24))
@@ -123,7 +124,7 @@ class ToolbarView(QToolBar):
         hideout_layout.setContentsMargins(0, 0, 0, 0)
 
         self.btn_cut = QPushButton()
-        cut_icon_path = Path(__file__).parent.parent.parent / "assets" / "icon" / "cut.png"
+        cut_icon_path = get_asset_path("icon/cut.png")
         self.btn_cut.setIcon(QIcon(str(cut_icon_path)))
         self.btn_cut.setIconSize(QSize(14, 14))
         self.btn_cut.setFixedSize(QSize(24, 24))
@@ -133,7 +134,7 @@ class ToolbarView(QToolBar):
         hideout_layout.addWidget(self.btn_cut)
         
         self.btn_copy = QPushButton()
-        copy_icon_path = Path(__file__).parent.parent.parent / "assets" / "icon" / "copy.png"
+        copy_icon_path = get_asset_path("icon/copy.png")
         self.btn_copy.setIcon(QIcon(str(copy_icon_path)))
         self.btn_copy.setIconSize(QSize(14, 14))
         self.btn_copy.setFixedSize(QSize(24, 24))
@@ -143,7 +144,7 @@ class ToolbarView(QToolBar):
         hideout_layout.addWidget(self.btn_copy)
         
         self.btn_paste = QPushButton()
-        paste_icon_path = Path(__file__).parent.parent.parent / "assets" / "icon" / "paste.png"
+        paste_icon_path = get_asset_path("icon/paste.png")
         self.btn_paste.setIcon(QIcon(str(paste_icon_path)))
         self.btn_paste.setIconSize(QSize(14, 14))
         self.btn_paste.setFixedSize(QSize(24, 24))
@@ -153,7 +154,7 @@ class ToolbarView(QToolBar):
         hideout_layout.addWidget(self.btn_paste)
         
         self.btn_delete = QPushButton()
-        delete_icon_path = Path(__file__).parent.parent.parent / "assets" / "icon" / "delete.png"
+        delete_icon_path = get_asset_path("icon/delete.png")
         self.btn_delete.setIcon(QIcon(str(delete_icon_path)))
         self.btn_delete.setIconSize(QSize(14, 14))
         self.btn_delete.setFixedSize(QSize(24, 24))
@@ -163,7 +164,7 @@ class ToolbarView(QToolBar):
         hideout_layout.addWidget(self.btn_delete)
         
         self.btn_rename = QPushButton()
-        rename_icon_path = Path(__file__).parent.parent.parent / "assets" / "icon" / "rename.png"
+        rename_icon_path = get_asset_path("icon/rename.png")
         self.btn_rename.setIcon(QIcon(str(rename_icon_path)))
         self.btn_rename.setIconSize(QSize(14, 14))
         self.btn_rename.setFixedSize(QSize(24, 24))
@@ -190,7 +191,7 @@ class ToolbarView(QToolBar):
         actions_layout.setContentsMargins(0, 0, 0, 0)
 
         self.btn_add_new = QPushButton()
-        add_icon_path = Path(__file__).parent.parent.parent / "assets" / "icon" / "folder-plus-circle.png"
+        add_icon_path = get_asset_path("icon/folder-plus-circle.png")
         self.btn_add_new.setIcon(QIcon(str(add_icon_path)))
         self.btn_add_new.setIconSize(QSize(14, 14))
         self.btn_add_new.setFixedSize(QSize(24, 24))
@@ -200,7 +201,7 @@ class ToolbarView(QToolBar):
         actions_layout.addWidget(self.btn_add_new)
         
         self.btn_refresh = QPushButton()
-        refresh_icon_path = Path(__file__).parent.parent.parent / "assets" / "icon" / "refresh.png"
+        refresh_icon_path = get_asset_path("icon/refresh.png")
         self.btn_refresh.setIcon(QIcon(str(refresh_icon_path)))
         self.btn_refresh.setIconSize(QSize(14, 14))
         self.btn_refresh.setFixedSize(QSize(24, 24))

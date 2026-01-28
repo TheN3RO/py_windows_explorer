@@ -3,7 +3,6 @@ Windows context menu integration via registry.
 """
 import winreg
 from pathlib import Path
-from typing import Optional
 
 
 class ContextMenuIntegration:

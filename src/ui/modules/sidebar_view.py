@@ -12,6 +12,7 @@ from PyQt6.QtCore import Qt, pyqtSignal, QFileInfo
 from PyQt6.QtGui import QAction, QIcon
 
 from src.config.settings import Settings
+from src.utils import get_asset_path
 
 
 class SidebarView(QTreeWidget):
@@ -37,9 +38,8 @@ class SidebarView(QTreeWidget):
         self.setRootIsDecorated(False)
         
         # Load custom expand/collapse icons
-        assets_path = Path(__file__).parent.parent.parent / "assets" / "icon"
-        self.icon_expanded = QIcon(str(assets_path / "angle-square-down.png"))
-        self.icon_collapsed = QIcon(str(assets_path / "angle-square-right.png"))
+        self.icon_expanded = QIcon(str(get_asset_path("icon/angle-square-down.png")))
+        self.icon_collapsed = QIcon(str(get_asset_path("icon/angle-square-right.png")))
         
         # Context menu
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)

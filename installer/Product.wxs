@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Python Explorer" 
+           Manufacturer="TheN3RO" 
+           Version="1.0.0.0"
+           UpgradeCode="78650835-758b-4c3d-bc33-229be7b2b4ac">
+    
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    
+    <!-- Application Icon -->
+    <Icon Id="AppIcon.ico" SourceFile="..\src\assets\appicon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    
+    <!-- Install UI -->
+    <ui:WixUI Id="WixUI_FeatureTree" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+
+    <!-- Feature tree -->
+    <Feature Id="ProductFeature" Title="Python Explorer" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentGroupRef Id="ApplicationShortcut" />
+      
+      <!-- Optional feature: Context Menu -->
+      <Feature Id="ContextMenuFeature" 
+               Title="Context Menu Integration" 
+               Description="Adds 'Open with Python Explorer' to folder right-click menus"
+               Level="1000"
+               AllowAdvertise="no">
+        <ComponentGroupRef Id="ContextMenuComponents" />
+      </Feature>
+      
+      <!-- Optional feature: Autostart -->
+      <Feature Id="AutostartFeature" 
+               Title="Run at Startup" 
+               Description="Automatically start Python Explorer when Windows starts (minimized to tray)"
+               Level="1000"
+               AllowAdvertise="no">
+        <ComponentRef Id="AutostartRegistry" />
+      </Feature>
+      
+      <!-- Optional feature: CLI Command -->
+      <Feature Id="CLIFeature" 
+               Title="Command Line Tool (pyex)" 
+               Description="Adds 'pyex' command to PATH for opening folders from terminal"
+               Level="1"
+               AllowAdvertise="no">
+        <ComponentRef Id="CLIWrapper" />
+        <ComponentRef Id="PathEnvironmentVariable" />
+      </Feature>
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="PyWindowsExplorer">
+        <Directory Id="CLIFolder" Name="cli" />
+      </Directory>
+    </StandardDirectory>
+    
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Python Explorer" />
+    </StandardDirectory>
+  </Fragment>
+
+  <Fragment>
+    <!-- Main application components -->
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="PyWindowsExplorer.exe" Guid="*">
+        <File Id="PyWindowsExplorer.exe" 
+              Source="..\dist\PyWindowsExplorer.exe" 
+              KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Start Menu shortcut -->
+    <ComponentGroup Id="ApplicationShortcut" Directory="ApplicationProgramsFolder">
+      <Component Id="ApplicationShortcutComponent" Guid="A1B2C3D4-E5F6-7890-ABCD-EF1234567890">
+        <Shortcut Id="ApplicationStartMenuShortcut"
+                  Name="Python Explorer"
+                  Description="Fast Windows file explorer"
+                  Target="[INSTALLFOLDER]PyWindowsExplorer.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="CleanUpShortCut" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" 
+                      Key="Software\TheN3RO\PyWindowsExplorer" 
+                      Name="installed" 
+                      Type="integer" 
+                      Value="1" 
+                      KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Context Menu Registry (HKCU - no admin required) -->
+    <ComponentGroup Id="ContextMenuComponents" Directory="INSTALLFOLDER">
+      <!-- Directory context menu -->
+      <Component Id="ContextMenuDirectory" Guid="B2C3D4E5-F6A7-8901-BCDE-F12345678901">
+        <RegistryKey Root="HKCU" Key="Software\Classes\Directory\shell\PyWindowsExplorer">
+          <RegistryValue Type="string" Value="Open with Python Explorer" />
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]PyWindowsExplorer.exe" />
+          <RegistryKey Key="command">
+            <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]PyWindowsExplorer.exe&quot; &quot;%1&quot;" />
+          </RegistryKey>
+        </RegistryKey>
+      </Component>
+      
+      <!-- Directory Background context menu (right-click in empty space) -->
+      <Component Id="ContextMenuBackground" Guid="C3D4E5F6-A7B8-9012-CDEF-123456789012">
+        <RegistryKey Root="HKCU" Key="Software\Classes\Directory\Background\shell\PyWindowsExplorer">
+          <RegistryValue Type="string" Value="Open with Python Explorer" />
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]PyWindowsExplorer.exe" />
+          <RegistryKey Key="command">
+            <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]PyWindowsExplorer.exe&quot; &quot;%V&quot;" />
+          </RegistryKey>
+        </RegistryKey>
+      </Component>
+      
+      <!-- Drive context menu -->
+      <Component Id="ContextMenuDrive" Guid="D4E5F6A7-B8C9-0123-DEF0-123456789012">
+        <RegistryKey Root="HKCU" Key="Software\Classes\Drive\shell\PyWindowsExplorer">
+          <RegistryValue Type="string" Value="Open with Python Explorer" />
+          <RegistryValue Name="Icon" Type="string" Value="[INSTALLFOLDER]PyWindowsExplorer.exe" />
+          <RegistryKey Key="command">
+            <RegistryValue Type="string" Value="&quot;[INSTALLFOLDER]PyWindowsExplorer.exe&quot; &quot;%1&quot;" />
+          </RegistryKey>
+        </RegistryKey>
+      </Component>
+    </ComponentGroup>
+
+    <!-- Autostart Registry -->
+    <Component Id="AutostartRegistry" Directory="INSTALLFOLDER" Guid="E5F6A7B8-C9D0-1234-EF01-234567890123">
+      <RegistryValue Root="HKCU" 
+                    Key="Software\Microsoft\Windows\CurrentVersion\Run" 
+                    Name="Python Explorer" 
+                    Type="string" 
+                    Value="&quot;[INSTALLFOLDER]PyWindowsExplorer.exe&quot; --minimized" 
+                    KeyPath="yes" />
+    </Component>
+
+    <!-- CLI Wrapper Script -->
+    <Component Id="CLIWrapper" Directory="CLIFolder" Guid="F6A7B8C9-D0E1-2345-F012-345678901234">
+      <File Id="pyex.bat" Source="pyex.bat" KeyPath="yes" />
+    </Component>
+
+    <!-- PATH Environment Variable -->
+    <Component Id="PathEnvironmentVariable" Directory="CLIFolder" Guid="A7B8C9D0-E1F2-3456-0123-456789012345">
+      <Environment Id="PATH" 
+                   Name="PATH" 
+                   Value="[CLIFolder]" 
+                   Permanent="no" 
+                   Part="last" 
+                   Action="set" 
+                   System="no" />
+      <RegistryValue Root="HKCU" 
+                    Key="Software\TheN3RO\PyWindowsExplorer" 
+                    Name="cli_installed" 
+                    Type="integer" 
+                    Value="1" 
+                    KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>
