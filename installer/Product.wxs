@@ -22,6 +22,15 @@
       <ComponentGroupRef Id="ProductComponents" />
       <ComponentGroupRef Id="ApplicationShortcut" />
       
+      <!-- Optional feature: Desktop Shortcut -->
+      <Feature Id="DesktopShortcutFeature" 
+               Title="Desktop Shortcut" 
+               Description="Creates a shortcut on the desktop for quick access"
+               Level="1"
+               AllowAdvertise="no">
+        <ComponentRef Id="DesktopShortcut" />
+      </Feature>
+      
       <!-- Optional feature: Context Menu -->
       <Feature Id="ContextMenuFeature" 
                Title="Context Menu Integration" 
@@ -62,6 +71,8 @@
     <StandardDirectory Id="ProgramMenuFolder">
       <Directory Id="ApplicationProgramsFolder" Name="Python Explorer" />
     </StandardDirectory>
+    
+    <StandardDirectory Id="DesktopFolder" />
   </Fragment>
 
   <Fragment>
@@ -91,6 +102,21 @@
                       KeyPath="yes" />
       </Component>
     </ComponentGroup>
+
+    <!-- Desktop Shortcut -->
+    <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="B1C2D3E4-F5A6-7891-BCDE-F12345678902">
+      <Shortcut Id="DesktopShortcut"
+                Name="Python Explorer"
+                Description="Fast Windows file explorer"
+                Target="[INSTALLFOLDER]PyWindowsExplorer.exe"
+                WorkingDirectory="INSTALLFOLDER" />
+      <RegistryValue Root="HKCU" 
+                    Key="Software\TheN3RO\PyWindowsExplorer" 
+                    Name="desktop_shortcut" 
+                    Type="integer" 
+                    Value="1" 
+                    KeyPath="yes" />
+    </Component>
 
     <!-- Context Menu Registry (HKCU - no admin required) -->
     <ComponentGroup Id="ContextMenuComponents" Directory="INSTALLFOLDER">
