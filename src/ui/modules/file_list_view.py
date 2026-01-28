@@ -4,9 +4,9 @@ File list view widget for displaying files and directories.
 from pathlib import Path
 from typing import List
 from PyQt6.QtWidgets import (
-    QTreeWidget, QTreeWidgetItem, QHeaderView, QMessageBox, QStyledItemDelegate, QLineEdit
+    QTreeWidget, QTreeWidgetItem, QHeaderView, QMessageBox, QLineEdit
 )
-from PyQt6.QtCore import Qt, pyqtSignal, QFileInfo, QTimer
+from PyQt6.QtCore import Qt, pyqtSignal, QFileInfo
 from PyQt6.QtWidgets import QFileIconProvider
 
 from src.core.file_manager import FileSystemItem, FileManager
@@ -24,6 +24,8 @@ class FileListView(QTreeWidget):
     
     def __init__(self, parent=None):
         super().__init__(parent)
+
+        self.setObjectName("fileList")
         
         self.file_manager = FileManager()
         self.icon_provider = QFileIconProvider()

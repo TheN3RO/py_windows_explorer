@@ -22,7 +22,7 @@ class Themes:
             "background_alt": "#F5F5F5",
             "foreground": "#FAFAFA",
             "border": "#CCCCCC",
-            "menu_hover": "#E5E5E5",
+            "border_alt": "#E5E5E5",
             "statusbar_bg": "#F0F0F0",
             "scrollbar_handle": "#C0C0C0"
         },
@@ -41,7 +41,7 @@ class Themes:
             "foreground": "#313131",
             "foreground_alt": "#b1b1b1",
             "border": "#3c3c3c",
-            "menu_hover": "#3e3e3e",
+            "border_alt": "#353535",
             "statusbar_bg": "#007ACC",
             "scrollbar_handle": "#5a5a5a"
         }
@@ -92,13 +92,13 @@ class Themes:
                 background-color: {t['statusbar_bg']};
                 color: white;
             }}
-            
+
             /* Tree Widget Sidebar */
             QTreeWidget#sidebar {{
                 border: 2px solid {t['border']};
                 margin: 3px 0;
                 padding: 2px;       
-                border-radius: 5px;         
+                border-radius: 5px;
             }}
             
             /* Toolbar */
@@ -145,7 +145,7 @@ class Themes:
     def generate_active_pane_style(self) -> str:
         """Generate style for the active pane border."""
         t = self.get_theme()
-        return f"QTreeWidget {{ border: 2px solid {t['focus']}; }}"
+        return f"QTreeWidget {{ border: 2px solid {t['focus']}; border-radius: 5px; }}"
 
 
     def load(self) -> bool:

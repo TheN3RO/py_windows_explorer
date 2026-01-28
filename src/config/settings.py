@@ -5,6 +5,8 @@ import json
 import os
 from pathlib import Path
 from typing import Dict, List, Optional, Any
+import sys
+import winreg
 
 
 class Settings:
@@ -14,12 +16,23 @@ class Settings:
         "editors": {},
         "editor_associations": {},
         "auto_select_editor": True,
+        "run_at_startup": False,
         "show_hidden_files": False,
         "show_system_files": False,
         "sort_criteria": "name",
         "sort_order": "asc",
         "folders_first": True,
         "group_criteria": "none",
+        "preview_pane_visible": True,
+        "preview_max_size_mb": 1.0,
+        "preview_show_line_numbers": True,
+        "preview_enabled_types": {
+            "text_code": True,
+            "images": True,
+            "documents": True
+        },
+        "preview_disabled_extensions": [],
+        "show_tray_notification": True,
         "window_geometry": {
             "width": 1200,
             "height": 800,
@@ -31,6 +44,22 @@ class Settings:
         "theme": "system",
         "recent_folders": [],
         "favorite_folders": [],
+        "shortcuts": {
+            "back": "Alt+Left",
+            "forward": "Alt+Right",
+            "switch_pane_right": "Ctrl+Right",
+            "switch_pane_left": "Ctrl+Left",
+            "cut": "Ctrl+X",
+            "copy": "Ctrl+C",
+            "paste": "Ctrl+V",
+            "delete": "Delete",
+            "rename": "F2",
+            "new": "Ctrl+N",
+            "refresh": "F5",
+            "open_location": "Ctrl+O",
+            "settings": "Ctrl+,",
+            "exit": "Ctrl+Q",
+        }
     }
     
     def __init__(self, config_path: Optional[Path] = None):
@@ -169,6 +198,136 @@ class Settings:
         """Set whether to show system files."""
         self.settings["show_system_files"] = value
     
+    # Preview pane settings
+    def get_preview_pane_visible(self) -> bool:
+        """Check if preview pane should be visible."""
+        return self.settings.get("preview_pane_visible", True)
+    
+    def set_preview_pane_visible(self, value: bool) -> None:
+        """Set whether preview pane should be visible."""
+        self.settings["preview_pane_visible"] = value
+    
+    def get_preview_max_size_mb(self) -> float:
+        """Get maximum file size for preview in MB."""
+        return self.settings.get("preview_max_size_mb", 1.0)
+    
+    def set_preview_max_size_mb(self, size_mb: float) -> None:
+        """Set maximum file size for preview in MB."""
+        self.settings["preview_max_size_mb"] = max(0.1, min(size_mb, 10.0))  # Clamp between 0.1 and 10 MB
+    
+    def get_preview_max_size_bytes(self) -> int:
+        """Get maximum file size for preview in bytes."""
+        return int(self.get_preview_max_size_mb() * 1024 * 1024)
+    
+    def get_preview_show_line_numbers(self) -> bool:
+        """Check if line numbers should be shown in preview."""
+        return self.settings.get("preview_show_line_numbers", True)
+    
+    def set_preview_show_line_numbers(self, value: bool) -> None:
+        """Set whether to show line numbers in preview."""
+        self.settings["preview_show_line_numbers"] = value
+    
+    def get_preview_enabled_types(self) -> Dict[str, bool]:
+        """Get enabled preview types."""
+        default = {"text_code": True, "images": True, "documents": True}
+        return self.settings.get("preview_enabled_types", default)
+    
+    def set_preview_enabled_types(self, types: Dict[str, bool]) -> None:
+        """Set enabled preview types."""
+        self.settings["preview_enabled_types"] = types
+    
+    def is_preview_type_enabled(self, type_name: str) -> bool:
+        """Check if a specific preview type is enabled.
+        
+        Args:
+            type_name: One of 'text_code', 'images', 'documents'
+        """
+        enabled_types = self.get_preview_enabled_types()
+        return enabled_types.get(type_name, True)
+    
+    def set_preview_type_enabled(self, type_name: str, enabled: bool) -> None:
+        """Set whether a specific preview type is enabled.
+        
+        Args:
+            type_name: One of 'text_code', 'images', 'documents'
+            enabled: Whether to enable the preview type
+        """
+        enabled_types = self.get_preview_enabled_types()
+        enabled_types[type_name] = enabled
+        self.set_preview_enabled_types(enabled_types)
+    
+    def get_preview_disabled_extensions(self) -> List[str]:
+        """Get list of file extensions disabled for preview.
+        
+        Returns:
+            List of extensions (without dots) that are disabled
+        """
+        return self.settings.get("preview_disabled_extensions", [])
+    
+    def set_preview_disabled_extensions(self, extensions: List[str]) -> None:
+        """Set list of file extensions disabled for preview.
+        
+        Args:
+            extensions: List of extensions (without dots) to disable
+        """
+        # Normalize extensions (lowercase, remove dots)
+        normalized = [ext.lower().lstrip('.') for ext in extensions]
+        self.settings["preview_disabled_extensions"] = normalized
+    
+    def add_disabled_extension(self, extension: str) -> bool:
+        """Add a file extension to the disabled list.
+        
+        Args:
+            extension: File extension to disable (with or without dot)
+            
+        Returns:
+            True if added, False if already in list
+        """
+        ext = extension.lower().lstrip('.')
+        disabled = self.get_preview_disabled_extensions()
+        if ext not in disabled:
+            disabled.append(ext)
+            self.set_preview_disabled_extensions(disabled)
+            return True
+        return False
+    
+    def remove_disabled_extension(self, extension: str) -> bool:
+        """Remove a file extension from the disabled list.
+        
+        Args:
+            extension: File extension to enable (with or without dot)
+            
+        Returns:
+            True if removed, False if not in list
+        """
+        ext = extension.lower().lstrip('.')
+        disabled = self.get_preview_disabled_extensions()
+        if ext in disabled:
+            disabled.remove(ext)
+            self.set_preview_disabled_extensions(disabled)
+            return True
+        return False
+    
+    def is_extension_disabled(self, extension: str) -> bool:
+        """Check if a file extension is disabled for preview.
+        
+        Args:
+            extension: File extension to check (with or without dot)
+            
+        Returns:
+            True if disabled, False otherwise
+        """
+        ext = extension.lower().lstrip('.')
+        return ext in self.get_preview_disabled_extensions()
+    
+    def get_show_tray_notification(self) -> bool:
+        """Check if tray notification should be shown when minimizing."""
+        return self.settings.get("show_tray_notification", True)
+    
+    def set_show_tray_notification(self, value: bool) -> None:
+        """Set whether to show tray notification when minimizing."""
+        self.settings["show_tray_notification"] = value
+    
     # Window state
     def get_window_geometry(self) -> Dict[str, int]:
         """Get saved window geometry."""
@@ -283,3 +442,83 @@ class Settings:
     def clear_favorite_folders(self) -> None:
         """Clear all favorite folders."""
         self.settings["favorite_folders"] = []
+    
+    # Keyboard shortcuts management
+    def get_shortcuts(self) -> Dict[str, str]:
+        """Get all keyboard shortcuts."""
+        return self.settings.get("shortcuts", self.DEFAULT_SETTINGS["shortcuts"])
+    
+    def get_shortcut(self, action: str) -> str:
+        """Get shortcut for a specific action."""
+        shortcuts = self.get_shortcuts()
+        return shortcuts.get(action, "")
+    
+    def set_shortcut(self, action: str, shortcut: str) -> None:
+        """Set shortcut for a specific action."""
+        shortcuts = self.settings.get("shortcuts", {})
+        shortcuts[action] = shortcut
+        self.settings["shortcuts"] = shortcuts
+    
+    def reset_shortcuts(self) -> None:
+        """Reset all shortcuts to defaults."""
+        self.settings["shortcuts"] = self.DEFAULT_SETTINGS["shortcuts"].copy()
+    
+    # Windows Startup management
+    def get_run_at_startup(self) -> bool:
+        """Check if application should run at Windows startup."""
+        return self.settings.get("run_at_startup", False)
+    
+    def set_run_at_startup(self, enabled: bool) -> bool:
+        """Enable or disable running at Windows startup.
+        
+        Args:
+            enabled: True to enable startup, False to disable
+            
+        Returns:
+            True if successful, False otherwise
+        """
+        
+        self.settings["run_at_startup"] = enabled
+        
+        # Registry key for startup programs (current user, no admin required)
+        reg_key_path = r"Software\Microsoft\Windows\CurrentVersion\Run"
+        app_name = "PyWindowsExplorer"
+        
+        try:
+            # Get the path to the Python executable and script
+            if getattr(sys, 'frozen', False):
+                # If running as compiled executable
+                app_path = f'\"{sys.executable}\" --minimized'
+            else:
+                # If running as script, use pythonw.exe to avoid console window
+                python_exe = sys.executable.replace('python.exe', 'pythonw.exe')
+                if not Path(python_exe).exists():
+                    python_exe = sys.executable
+                script_path = Path(__file__).parent.parent / "main.py"
+                app_path = f'\"{python_exe}\" \"{script_path}\" --minimized'
+            
+            # Open registry key
+            key = winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER,
+                reg_key_path,
+                0,
+                winreg.KEY_SET_VALUE | winreg.KEY_QUERY_VALUE
+            )
+            
+            if enabled:
+                # Add to startup
+                winreg.SetValueEx(key, app_name, 0, winreg.REG_SZ, app_path)
+            else:
+                # Remove from startup
+                try:
+                    winreg.DeleteValue(key, app_name)
+                except FileNotFoundError:
+                    # Value doesn't exist, that's fine
+                    pass
+            
+            winreg.CloseKey(key)
+            return True
+            
+        except Exception as e:
+            print(f"Error setting startup: {e}")
+            return False

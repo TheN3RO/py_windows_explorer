@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <!-- 
+    PyWindowsExplorer WiX Installer Configuration
+    Generate a new GUID for UpgradeCode: https://www.guidgenerator.com/
+  -->
+  
+  <Product Id="*" 
+           Name="PyWindowsExplorer" 
+           Language="1033" 
+           Version="1.0.0.0" 
+           Manufacturer="TheN3RO" 
+           UpgradeCode="20249c3d-e6bf-4121-8724-3e1cb7b9989f">
+    
+    <Package InstallerVersion="200" 
+             Compressed="yes" 
+             InstallScope="perMachine" 
+             Description="Windows File Explorer Application"
+             Comments="A modern file explorer for Windows" />
+    
+    <!-- Allow upgrades and prevent downgrades -->
+    <MajorUpgrade DowngradeErrorMessage="A newer version of PyWindowsExplorer is already installed." />
+    
+    <!-- Embed CAB files in MSI -->
+    <MediaTemplate EmbedCab="yes" />
+    
+    <!-- Application Icon -->
+    <Icon Id="AppIcon" SourceFile="src\assets\appicon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    
+    <!-- Add/Remove Programs information -->
+    <Property Id="ARPHELPLINK" Value="https://github.com/TheN3RO/py_windows_explorer" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/TheN3RO/py_windows_explorer" />
+    <Property Id="ARPNOREPAIR" Value="yes" Secure="yes" />
+    
+    <!-- Features -->
+    <Feature Id="ProductFeature" Title="PyWindowsExplorer" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentRef Id="ApplicationShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+    
+    <!-- Directory Structure -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <!-- Program Files -->
+      <Directory Id="ProgramFilesFolder">
+        <Directory Id="INSTALLFOLDER" Name="PyWindowsExplorer" />
+      </Directory>
+      
+      <!-- Start Menu -->
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="PyWindowsExplorer"/>
+      </Directory>
+      
+      <!-- Desktop -->
+      <Directory Id="DesktopFolder" Name="Desktop" />
+    </Directory>
+    
+    <!-- Application Files -->
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="*">
+        <File Id="PyWindowsExplorerEXE" 
+              Source="dist\PyWindowsExplorer.exe" 
+              KeyPath="yes">
+          <!-- File associations can be added here if needed -->
+        </File>
+        
+        <!-- Add registry key for uninstall -->
+        <RegistryValue Root="HKCU" 
+                      Key="Software\TheN3RO\PyWindowsExplorer" 
+                      Name="installed" 
+                      Type="integer" 
+                      Value="1" 
+                      KeyPath="no" />
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Start Menu Shortcut -->
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="ApplicationShortcut" Guid="*">
+        <Shortcut Id="ApplicationStartMenuShortcut"
+                  Name="PyWindowsExplorer"
+                  Description="Windows File Explorer"
+                  Target="[INSTALLFOLDER]PyWindowsExplorer.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon" />
+        
+        <RemoveFolder Id="CleanUpShortCut" Directory="ApplicationProgramsFolder" On="uninstall"/>
+        
+        <RegistryValue Root="HKCU" 
+                      Key="Software\TheN3RO\PyWindowsExplorer" 
+                      Name="startmenu" 
+                      Type="integer" 
+                      Value="1" 
+                      KeyPath="yes"/>
+      </Component>
+    </DirectoryRef>
+    
+    <!-- Desktop Shortcut -->
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="*">
+        <Shortcut Id="ApplicationDesktopShortcut"
+                  Name="PyWindowsExplorer"
+                  Description="Windows File Explorer"
+                  Target="[INSTALLFOLDER]PyWindowsExplorer.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon" />
+        
+        <RegistryValue Root="HKCU" 
+                      Key="Software\TheN3RO\PyWindowsExplorer" 
+                      Name="desktop" 
+                      Type="integer" 
+                      Value="1" 
+                      KeyPath="yes"/>
+      </Component>
+    </DirectoryRef>
+    
+    <!-- UI Configuration -->
+    <UIRef Id="WixUI_InstallDir" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    
+    <!-- License (optional - remove if you don't have one) -->
+    <!-- <WixVariable Id="WixUILicenseRtf" Value="LICENSE.rtf" /> -->
+    
+  </Product>
+</Wix>

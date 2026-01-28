@@ -152,7 +152,7 @@ pip install pyinstaller
 
 2. Build the executable:
 ```bash
-pyinstaller --name="PyWindowsExplorer" --windowed --onefile src\main.py
+pyinstaller --name="WindowsExplorer" --windowed --onefile src\main.py
 ```
 
 The executable will be in the `dist/` folder.

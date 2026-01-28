@@ -16,6 +16,7 @@ class MenuView(QMenuBar):
         self.parent_window = parent
         self.show_hidden_action = None
         self.show_system_action = None
+        self.show_preview_action = None
         self._create_menus()
     
     def _create_menus(self) -> None:
@@ -69,6 +70,17 @@ class MenuView(QMenuBar):
         )
         self.show_system_action.triggered.connect(self.toggle_system_files)
         view_menu.addAction(self.show_system_action)
+        
+        view_menu.addSeparator()
+        
+        self.show_preview_action = QAction("Show &Preview Pane", self)
+        self.show_preview_action.setCheckable(True)
+        self.show_preview_action.setChecked(
+            self.parent_window.settings.get_preview_pane_visible()
+        )
+        self.show_preview_action.setShortcut(QKeySequence("Ctrl+P"))
+        self.show_preview_action.triggered.connect(self.toggle_preview_pane)
+        view_menu.addAction(self.show_preview_action)
         
         view_menu.addSeparator()
         
@@ -174,6 +186,13 @@ class MenuView(QMenuBar):
         self.parent_window.file_list_left.file_manager.show_system = checked
         self.parent_window.file_list_right.file_manager.show_system = checked
         self.refresh()
+    
+    def toggle_preview_pane(self, checked: bool) -> None:
+        """Toggle preview pane visibility."""
+        if not self.parent_window:
+            return
+        
+        self.parent_window.toggle_preview_pane(checked)
     
     def install_context_menu(self) -> None:
         """Install Windows context menu integration."""

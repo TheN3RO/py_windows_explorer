@@ -5,10 +5,11 @@ from pathlib import Path
 from typing import Optional
 from PyQt6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QLineEdit, QPushButton, QStatusBar
+    QLineEdit, QPushButton, QStatusBar, QSystemTrayIcon, QMenu, QSplitter
 )
-from PyQt6.QtCore import Qt, QSize
-from PyQt6.QtGui import QIcon
+from PyQt6.QtCore import Qt, QSize, pyqtSignal
+from PyQt6.QtGui import QIcon, QAction
+import ctypes
 
 from src.config.settings import Settings
 from src.config.themes import Themes
@@ -17,6 +18,7 @@ from src.ui.modules.file_list_view import FileListView
 from src.ui.modules.sidebar_view import SidebarView
 from src.ui.modules.menu_view import MenuView
 from src.ui.modules.toolbar_view import ToolbarView
+from src.ui.modules.preview_widget import PreviewWidget
 from src.winapi.shell_ops import ShellOperations
 
 # Import handlers
@@ -28,6 +30,9 @@ from src.ui.handlers.pane_manager import PaneManager
 
 class MainWindow(QMainWindow):
     """Main application window."""
+    
+    # Signal emitted when global hotkey is pressed (for thread-safe GUI updates)
+    show_window_signal = pyqtSignal()
     
     def __init__(self, initial_path: Optional[Path] = None, themes: Optional[Themes] = None):
         super().__init__()
@@ -61,10 +66,16 @@ class MainWindow(QMainWindow):
         # Set initial focus to sidebar and update styles
         self.sidebar.setFocus()
         self.pane_manager.update_pane_styles()
+        
+        # Setup system tray
+        self._setup_system_tray()
+        
+        # Connect the show window signal (for global hotkey thread-safe communication)
+        self.show_window_signal.connect(self._bring_window_to_front)
     
     def _setup_ui(self) -> None:
         """Setup the user interface."""
-        self.setWindowTitle("Python Windows Explorer - Dual Pane")
+        self.setWindowTitle("Windows Explorer")
         self.setMinimumSize(1024, 600)
         go_up_icon_path = Path(__file__).parent.parent / "assets" / "icon" / "level-up.png"
         
@@ -88,10 +99,10 @@ class MainWindow(QMainWindow):
         self.toolbar = ToolbarView(self)
         right_side_layout.addWidget(self.toolbar)
         
-        # Create dual-pane layout
-        panes_layout = QHBoxLayout()
-        panes_layout.setSpacing(5)
-        panes_layout.setContentsMargins(5, 5, 5, 5)
+        # Create dual-pane layout with splitter for resizing
+        panes_splitter = QSplitter(Qt.Orientation.Horizontal)
+        panes_splitter.setContentsMargins(5, 5, 5, 5)
+        panes_splitter.setHandleWidth(3)
         
         # Left pane
         left_pane = QWidget()
@@ -111,6 +122,9 @@ class MainWindow(QMainWindow):
         
         self.address_bar_left = QLineEdit()
         self.address_bar_left.setPlaceholderText("Enter path (Left)...")
+        self.address_bar_left.mousePressEvent = lambda e: (
+            self.address_bar_left.selectAll()
+        )
         left_address_layout.addWidget(self.address_bar_left)
         
         self.btn_go_left = QPushButton("Go")
@@ -141,6 +155,9 @@ class MainWindow(QMainWindow):
         
         self.address_bar_right = QLineEdit()
         self.address_bar_right.setPlaceholderText("Enter path (Right)...")
+        self.address_bar_right.mousePressEvent = lambda e: (
+            self.address_bar_right.selectAll()
+        )
         right_address_layout.addWidget(self.address_bar_right)
         
         self.btn_go_right = QPushButton("Go")
@@ -153,12 +170,29 @@ class MainWindow(QMainWindow):
         self.file_list_right = FileListView()
         right_layout.addWidget(self.file_list_right)
         
-        # Add panes to panes layout
-        panes_layout.addWidget(left_pane)
-        panes_layout.addWidget(right_pane)
+        # Add panes to splitter
+        panes_splitter.addWidget(left_pane)
+        panes_splitter.addWidget(right_pane)
         
-        # Add panes layout to right side
-        right_side_layout.addLayout(panes_layout)
+        # Create preview widget (to the right of panes)
+        self.preview_widget = PreviewWidget(
+            max_preview_size=self.settings.get_preview_max_size_bytes(),
+            show_line_numbers=self.settings.get_preview_show_line_numbers(),
+            themes=self.themes,
+            enabled_types=self.settings.get_preview_enabled_types(),
+            disabled_extensions=self.settings.get_preview_disabled_extensions()
+        )
+        self.preview_widget.setVisible(self.settings.get_preview_pane_visible())
+        panes_splitter.addWidget(self.preview_widget)
+        
+        # Set initial splitter sizes (equal panes, smaller preview)
+        # Total width will be divided: 40% left, 40% right, 20% preview
+        panes_splitter.setStretchFactor(0, 4)  # Left pane
+        panes_splitter.setStretchFactor(1, 4)  # Right pane
+        panes_splitter.setStretchFactor(2, 2)  # Preview pane
+        
+        # Add splitter to right side layout
+        right_side_layout.addWidget(panes_splitter)
         
         # Add right side to main layout
         main_layout.addLayout(right_side_layout)
@@ -199,8 +233,92 @@ class MainWindow(QMainWindow):
         else:
             super().keyPressEvent(event)
     
+    def _setup_system_tray(self) -> None:
+        """Setup the system tray icon and menu."""
+        # Create system tray icon
+        self.tray_icon = QSystemTrayIcon(self)
+        
+        # Set tray icon (use app icon)
+        icon_path = Path(__file__).parent.parent / "assets" / "appicon.ico"
+        if icon_path.exists():
+            self.tray_icon.setIcon(QIcon(str(icon_path)))
+        else:
+            # Fallback to window icon
+            self.tray_icon.setIcon(self.windowIcon())
+        
+        # Create tray menu
+        tray_menu = QMenu()
+        
+        # Show action
+        show_action = QAction("Show", self)
+        show_action.triggered.connect(self._bring_window_to_front)
+        tray_menu.addAction(show_action)
+        
+        tray_menu.addSeparator()
+        
+        # Exit action
+        exit_action = QAction("Exit", self)
+        exit_action.triggered.connect(self._exit_application)
+        tray_menu.addAction(exit_action)
+        
+        self.tray_icon.setContextMenu(tray_menu)
+        self.tray_icon.setToolTip("Windows Explorer")
+        
+        # Double-click to show window
+        self.tray_icon.activated.connect(self._on_tray_icon_activated)
+        
+        # Show the tray icon
+        self.tray_icon.show()
+    
+    def _on_tray_icon_activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:
+        """Handle tray icon activation (double-click, etc.)."""
+        if reason == QSystemTrayIcon.ActivationReason.DoubleClick:
+            self._bring_window_to_front()
+    
+    def _bring_window_to_front(self) -> None:
+        """Bring the window to the front and make it the active window."""
+        # Show the window if hidden
+        self.show()
+        
+        # Restore from minimized state if needed
+        if self.isMinimized():
+            self.showNormal()
+        
+        # Raise the window to the top
+        self.raise_()
+        
+        # Activate the window (set focus)
+        self.activateWindow()
+        
+        # Use Windows API to force foreground (more reliable on Windows)
+        try:
+            hwnd = int(self.winId())
+            # SetForegroundWindow
+            ctypes.windll.user32.SetForegroundWindow(hwnd)
+        except Exception:
+            pass  # Fallback already done with activateWindow()
+    
+    def _exit_application(self) -> None:
+        """Fully exit the application."""
+        # Save window geometry before exit
+        geometry = self.geometry()
+        self.settings.set_window_geometry(
+            geometry.width(),
+            geometry.height(),
+            geometry.x(),
+            geometry.y()
+        )
+        self.settings.save()
+        
+        # Hide tray icon
+        self.tray_icon.hide()
+        
+        # Quit the application
+        from PyQt6.QtWidgets import QApplication
+        QApplication.quit()
+    
     def closeEvent(self, event) -> None:
-        """Handle window close event."""
+        """Handle window close event - hide to tray instead of exiting."""
         # Save window geometry
         geometry = self.geometry()
         self.settings.set_window_geometry(
@@ -213,4 +331,61 @@ class MainWindow(QMainWindow):
         # Save settings
         self.settings.save()
         
-        event.accept()
+        # Hide to system tray instead of closing
+        event.ignore()
+        self.hide()
+        
+        # Show tray notification if enabled
+        if self.settings.get_show_tray_notification():
+            if not hasattr(self, '_tray_notification_shown'):
+                self._tray_notification_shown = True
+                self.tray_icon.showMessage(
+                    "Windows Explorer",
+                    "Application minimized to tray. Use Win+Y to restore or right-click tray icon.",
+                    QSystemTrayIcon.MessageIcon.Information,
+                    2000
+                )
+    
+    def toggle_preview_pane(self, visible: bool) -> None:
+        """Toggle the preview pane visibility.
+        
+        Args:
+            visible: Whether the preview pane should be visible
+        """
+        self.preview_widget.setVisible(visible)
+        self.settings.set_preview_pane_visible(visible)
+        
+        # Clear preview if hiding
+        if not visible:
+            self.preview_widget.clear_preview()
+    
+    def update_preview(self, path: Path) -> None:
+        """Update the preview widget with the selected file.
+        
+        Args:
+            path: Path to the file to preview
+        """
+        if not self.settings.get_preview_pane_visible():
+            return
+        
+        if path is None or not path.is_file():
+            self.preview_widget.clear_preview()
+            return
+        
+        # Check if file is too large
+        try:
+            file_size = path.stat().st_size
+            max_size = self.settings.get_preview_max_size_bytes()
+            
+            if file_size > max_size:
+                self.preview_widget.show_file_too_large(path, file_size)
+                return
+        except OSError:
+            self.preview_widget.clear_preview()
+            return
+        
+        # Try to preview the file
+        if self.preview_widget.is_previewable(path):
+            self.preview_widget.preview_file(path)
+        else:
+            self.preview_widget.show_not_previewable(path)

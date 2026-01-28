@@ -115,8 +115,13 @@ class EventHandler:
             self.window.status_bar.showMessage(
                 f"[{pane.upper()}] {path.name} - {self._format_size(size)}"
             )
+            # Update preview widget
+            self.window.update_preview(path)
         else:
             self.window.status_bar.showMessage(f"[{pane.upper()}] {path.name} - Folder")
+            # Clear preview for directories
+            if hasattr(self.window, 'preview_widget'):
+                self.window.preview_widget.clear_preview()
     
     def _format_size(self, size: int) -> str:
         """Format file size."""
