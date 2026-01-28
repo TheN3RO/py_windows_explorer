@@ -1,1 +1,3 @@
-"""Unit tests package."""
+"""
+Test suite for Python Windows Explorer.
+"""

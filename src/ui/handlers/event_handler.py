@@ -1,8 +1,10 @@
 """
 Event handler for managing signal connections and event handling.
 """
+
 from pathlib import Path
 from typing import TYPE_CHECKING
+
 from PyQt6.QtWidgets import QInputDialog
 
 if TYPE_CHECKING:
@@ -10,134 +12,191 @@ if TYPE_CHECKING:
 
 
 class EventHandler:
-    """Handles event connections and event processing."""
-    
-    def __init__(self, window: 'MainWindow'):
+    """
+    Handle signal connections and event processing.
+
+    Attributes:
+        window: Parent main window instance
+    """
+
+    def __init__(self, window: "MainWindow"):
+        """
+        Initialize the event handler.
+
+        Args:
+            window: Main window instance
+
+        Returns:
+            None
+        """
         self.window = window
-    
+
     def connect_signals(self) -> None:
-        """Connect signals and slots."""
-        # Sidebar signals
+        """
+        Connect UI signals and event handlers.
+
+        Args:
+            None
+
+        Returns:
+            None
+        """
         self.window.sidebar.folder_selected.connect(self.on_sidebar_folder_selected)
-        
-        # Connect focus events to update active pane
-        self.window.sidebar.focusInEvent = lambda e: self.window.pane_manager.on_pane_focused('sidebar', e)
-        self.window.file_list_left.focusInEvent = lambda e: self.window.pane_manager.on_pane_focused('left', e)
-        self.window.file_list_right.focusInEvent = lambda e: self.window.pane_manager.on_pane_focused('right', e)
-        
-        # Left pane signals
+
+        self.window.sidebar.focusInEvent = lambda e: self.window.pane_manager.on_pane_focused(
+            "sidebar", e
+        )
+        self.window.file_list_left.focusInEvent = (
+            lambda e: self.window.pane_manager.on_pane_focused("left", e)
+        )
+        self.window.file_list_right.focusInEvent = (
+            lambda e: self.window.pane_manager.on_pane_focused("right", e)
+        )
+
         self.window.btn_up_left.clicked.connect(
-            lambda: self.window.navigation_handler.go_up('left')
+            lambda: self.window.navigation_handler.go_up("left")
         )
         self.window.btn_go_left.clicked.connect(
-            lambda: self.window.navigation_handler.navigate_from_address_bar('left')
+            lambda: self.window.navigation_handler.navigate_from_address_bar("left")
         )
         self.window.address_bar_left.returnPressed.connect(
-            lambda: self.window.navigation_handler.navigate_from_address_bar('left')
+            lambda: self.window.navigation_handler.navigate_from_address_bar("left")
         )
         self.window.file_list_left.item_double_clicked.connect(
-            lambda path: self.on_item_double_clicked(path, 'left')
+            lambda path: self.on_item_double_clicked(path, "left")
         )
         self.window.file_list_left.item_selected.connect(
-            lambda path: self.on_item_selected(path, 'left')
+            lambda path: self.on_item_selected(path, "left")
         )
         self.window.file_list_left.context_menu_requested.connect(
-            lambda path, pos: self.window.context_menu_handler.show_file_context_menu(path, pos, 'left')
+            lambda path, pos: self.window.context_menu_handler.show_file_context_menu(
+                path, pos, "left"
+            )
         )
         self.window.file_list_left.go_up_requested.connect(
-            lambda: self.window.navigation_handler.go_up('left')
+            lambda: self.window.navigation_handler.go_up("left")
         )
-        
-        # Right pane signals
+
         self.window.btn_up_right.clicked.connect(
-            lambda: self.window.navigation_handler.go_up('right')
+            lambda: self.window.navigation_handler.go_up("right")
         )
         self.window.btn_go_right.clicked.connect(
-            lambda: self.window.navigation_handler.navigate_from_address_bar('right')
+            lambda: self.window.navigation_handler.navigate_from_address_bar("right")
         )
         self.window.address_bar_right.returnPressed.connect(
-            lambda: self.window.navigation_handler.navigate_from_address_bar('right')
+            lambda: self.window.navigation_handler.navigate_from_address_bar("right")
         )
         self.window.file_list_right.item_double_clicked.connect(
-            lambda path: self.on_item_double_clicked(path, 'right')
+            lambda path: self.on_item_double_clicked(path, "right")
         )
         self.window.file_list_right.item_selected.connect(
-            lambda path: self.on_item_selected(path, 'right')
+            lambda path: self.on_item_selected(path, "right")
         )
         self.window.file_list_right.context_menu_requested.connect(
-            lambda path, pos: self.window.context_menu_handler.show_file_context_menu(path, pos, 'right')
+            lambda path, pos: self.window.context_menu_handler.show_file_context_menu(
+                path, pos, "right"
+            )
         )
         self.window.file_list_right.go_up_requested.connect(
-            lambda: self.window.navigation_handler.go_up('right')
+            lambda: self.window.navigation_handler.go_up("right")
         )
-        
-        # Connect selection changed signals to update toolbar button visibility
+
         self.window.file_list_left.itemSelectionChanged.connect(
-            lambda: self.update_toolbar_actions_visibility('left')
+            lambda: self.update_toolbar_actions_visibility("left")
         )
         self.window.file_list_right.itemSelectionChanged.connect(
-            lambda: self.update_toolbar_actions_visibility('right')
+            lambda: self.update_toolbar_actions_visibility("right")
         )
-    
+
     def on_sidebar_folder_selected(self, path: Path, pane: str) -> None:
-        """Handle folder selection from sidebar."""
+        """
+        Handle folder selection from the sidebar.
+
+        Args:
+            path: Selected folder path
+            pane: Target pane identifier
+
+        Returns:
+            None
+        """
         self.window.pane_manager.active_pane = pane
         self.window.navigation_handler.navigate_to(path, pane)
-    
+
     def on_item_double_clicked(self, path: Path, pane: str) -> None:
-        """Handle double-click on item."""
+        """
+        Handle a double-click on a file system item.
+
+        Args:
+            path: Path of the clicked item
+            pane: Pane identifier
+
+        Returns:
+            None
+        """
         self.window.pane_manager.active_pane = pane
         if path.is_dir():
             self.window.navigation_handler.navigate_to(path, pane)
         elif path.is_file():
-            # Handle file opening with registered editors based on settings
             auto_select_editor = self.window.settings.get_auto_select_editor()
             editors = self.window.file_launcher.get_available_editors_for_file(path)
-            
+
             if editors:
                 if auto_select_editor:
-                    # Automatically open with the first matching editor
                     self.window.file_launcher.open_file(path, editors[0])
                 else:
-                    # Show editor selection dialog
                     selected_editor = self._show_editor_selection_dialog(path, editors)
                     if selected_editor:
                         self.window.file_launcher.open_file(path, selected_editor)
             else:
-                # Open with default system application
                 self.window.file_launcher.open_file(path)
-    
+
     def on_item_selected(self, path: Path, pane: str) -> None:
-        """Handle item selection."""
+        """
+        Handle selection changes in a pane.
+
+        Args:
+            path: Selected item path
+            pane: Pane identifier
+
+        Returns:
+            None
+        """
         self.window.pane_manager.active_pane = pane
         if path.is_file():
             size = path.stat().st_size
             self.window.status_bar.showMessage(
                 f"[{pane.upper()}] {path.name} - {self._format_size(size)}"
             )
-            # Update preview widget
             self.window.update_preview(path)
         else:
             self.window.status_bar.showMessage(f"[{pane.upper()}] {path.name} - Folder")
-            # Clear preview for directories
-            if hasattr(self.window, 'preview_widget'):
+            if hasattr(self.window, "preview_widget"):
                 self.window.preview_widget.clear_preview()
-    
+
     def _format_size(self, size: int) -> str:
-        """Format file size."""
-        for unit in ['B', 'KB', 'MB', 'GB', 'TB']:
+        """
+        Format a file size into a human-readable string.
+
+        Args:
+            size: Size in bytes
+
+        Returns:
+            Human-readable size string
+        """
+        for unit in ["B", "KB", "MB", "GB", "TB"]:
             if size < 1024.0:
                 return f"{size:.1f} {unit}"
             size /= 1024.0
         return f"{size:.1f} PB"
-    
+
     def _show_editor_selection_dialog(self, path: Path, editors: list) -> str:
-        """Show dialog to select an editor for opening the file.
-        
+        """
+        Show a dialog to select an editor for opening the file.
+
         Args:
             path: Path to the file being opened
             editors: List of available editor names
-            
+
         Returns:
             Selected editor name or None if cancelled
         """
@@ -147,17 +206,25 @@ class EventHandler:
             f"Choose an editor to open '{path.name}':",
             editors,
             0,
-            False
+            False,
         )
         return editor if ok else None
-    
+
     def update_toolbar_actions_visibility(self, pane: str = None) -> None:
-        """Update toolbar action buttons visibility based on selection."""
+        """
+        Update toolbar action visibility based on selection state.
+
+        Args:
+            pane: Pane identifier to activate before checking selection
+
+        Returns:
+            None
+        """
         if pane:
             self.window.pane_manager.active_pane = pane
-        
+
         file_list = self.window.pane_manager.get_active_file_list()
         selected_items = file_list.selectedItems()
         has_selection = len(selected_items) > 0
-        
+
         self.window.toolbar.update_actions_visibility(has_selection)

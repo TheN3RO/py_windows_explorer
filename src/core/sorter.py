@@ -1,13 +1,27 @@
 """
 Sorting and grouping functionality for file system items.
 """
+
+from collections.abc import Callable
+from datetime import datetime, timedelta
 from enum import Enum
-from typing import List, Callable, Dict
+
 from src.core.file_manager import FileSystemItem
 
 
 class SortCriteria(Enum):
-    """Available sorting criteria."""
+    """
+    Available sorting criteria.
+
+    Attributes:
+        NAME: Sort by name
+        SIZE: Sort by size
+        MODIFIED_DATE: Sort by modified date
+        CREATED_DATE: Sort by created date
+        EXTENSION: Sort by extension
+        TYPE: Sort by type
+    """
+
     NAME = "name"
     SIZE = "size"
     MODIFIED_DATE = "modified_date"
@@ -17,13 +31,30 @@ class SortCriteria(Enum):
 
 
 class SortOrder(Enum):
-    """Sort order direction."""
+    """
+    Sort order direction.
+
+    Attributes:
+        ASCENDING: Sort ascending
+        DESCENDING: Sort descending
+    """
+
     ASCENDING = "asc"
     DESCENDING = "desc"
 
 
 class GroupCriteria(Enum):
-    """Available grouping criteria."""
+    """
+    Available grouping criteria.
+
+    Attributes:
+        NONE: No grouping
+        TYPE: Group by type
+        EXTENSION: Group by extension
+        MODIFIED_DATE: Group by modified date
+        SIZE: Group by size
+    """
+
     NONE = "none"
     TYPE = "type"
     EXTENSION = "extension"
@@ -32,31 +63,35 @@ class GroupCriteria(Enum):
 
 
 class FileSorter:
-    """Handles sorting and grouping of file system items."""
-    
+    """
+    Handle sorting and grouping of file system items.
+
+    Attributes:
+        None
+    """
+
     @staticmethod
     def sort_items(
-        items: List[FileSystemItem],
+        items: list[FileSystemItem],
         criteria: SortCriteria = SortCriteria.NAME,
         order: SortOrder = SortOrder.ASCENDING,
-        folders_first: bool = True
-    ) -> List[FileSystemItem]:
+        folders_first: bool = True,
+    ) -> list[FileSystemItem]:
         """
         Sort file system items based on criteria.
-        
+
         Args:
             items: List of items to sort
             criteria: Sorting criteria
             order: Sort order (ascending/descending)
             folders_first: If True, directories appear before files
-            
+
         Returns:
             Sorted list of items
         """
-        reverse = (order == SortOrder.DESCENDING)
-        
-        # Define sort key functions
-        sort_functions: Dict[SortCriteria, Callable] = {
+        reverse = order == SortOrder.DESCENDING
+
+        sort_functions: dict[SortCriteria, Callable] = {
             SortCriteria.NAME: lambda x: x.name.lower(),
             SortCriteria.SIZE: lambda x: x.size,
             SortCriteria.MODIFIED_DATE: lambda x: x.modified_time,
@@ -64,50 +99,39 @@ class FileSorter:
             SortCriteria.EXTENSION: lambda x: x.extension.lower(),
             SortCriteria.TYPE: lambda x: ("folder" if x.is_dir else x.extension.lower()),
         }
-        
+
         key_func = sort_functions.get(criteria, lambda x: x.name.lower())
-        
+
         if folders_first:
-            # Sort directories first, then files
-            dirs = sorted(
-                [item for item in items if item.is_dir],
-                key=key_func,
-                reverse=reverse
-            )
-            files = sorted(
-                [item for item in items if item.is_file],
-                key=key_func,
-                reverse=reverse
-            )
+            dirs = sorted([item for item in items if item.is_dir], key=key_func, reverse=reverse)
+            files = sorted([item for item in items if item.is_file], key=key_func, reverse=reverse)
             return dirs + files
-        else:
-            return sorted(items, key=key_func, reverse=reverse)
-    
+        return sorted(items, key=key_func, reverse=reverse)
+
     @staticmethod
     def group_items(
-        items: List[FileSystemItem],
-        criteria: GroupCriteria = GroupCriteria.NONE
-    ) -> Dict[str, List[FileSystemItem]]:
+        items: list[FileSystemItem], criteria: GroupCriteria = GroupCriteria.NONE
+    ) -> dict[str, list[FileSystemItem]]:
         """
         Group file system items based on criteria.
-        
+
         Args:
             items: List of items to group
             criteria: Grouping criteria
-            
+
         Returns:
             Dictionary mapping group names to lists of items
         """
         if criteria == GroupCriteria.NONE:
             return {"All Items": items}
-        
-        groups: Dict[str, List[FileSystemItem]] = {}
-        
+
+        groups: dict[str, list[FileSystemItem]] = {}
+
         if criteria == GroupCriteria.TYPE:
             for item in items:
                 group_name = "Folders" if item.is_dir else "Files"
                 groups.setdefault(group_name, []).append(item)
-        
+
         elif criteria == GroupCriteria.EXTENSION:
             for item in items:
                 if item.is_dir:
@@ -117,12 +141,11 @@ class FileSorter:
                 else:
                     group_name = "No extension"
                 groups.setdefault(group_name, []).append(item)
-        
+
         elif criteria == GroupCriteria.MODIFIED_DATE:
-            from datetime import datetime, timedelta
             now = datetime.now()
             today = now.date()
-            
+
             for item in items:
                 mod_date = item.modified_time.date()
                 if mod_date == today:
@@ -138,7 +161,7 @@ class FileSorter:
                 else:
                     group_name = f"Year {mod_date.year}"
                 groups.setdefault(group_name, []).append(item)
-        
+
         elif criteria == GroupCriteria.SIZE:
             for item in items:
                 if item.is_dir:
@@ -147,50 +170,74 @@ class FileSorter:
                     size = item.size
                     if size == 0:
                         group_name = "Empty"
-                    elif size < 1024:  # < 1 KB
+                    elif size < 1024:
                         group_name = "Tiny (< 1 KB)"
-                    elif size < 1024 * 1024:  # < 1 MB
+                    elif size < 1024 * 1024:
                         group_name = "Small (< 1 MB)"
-                    elif size < 10 * 1024 * 1024:  # < 10 MB
+                    elif size < 10 * 1024 * 1024:
                         group_name = "Medium (< 10 MB)"
-                    elif size < 100 * 1024 * 1024:  # < 100 MB
+                    elif size < 100 * 1024 * 1024:
                         group_name = "Large (< 100 MB)"
                     else:
                         group_name = "Very Large (≥ 100 MB)"
                 groups.setdefault(group_name, []).append(item)
-        
+
         return groups
 
 
 class FileFilter:
-    """Filters file system items based on various criteria."""
-    
+    """
+    Filter file system items based on various criteria.
+
+    Attributes:
+        None
+    """
+
     @staticmethod
-    def filter_by_extension(items: List[FileSystemItem], extensions: List[str]) -> List[FileSystemItem]:
-        """Filter items by file extensions."""
-        extensions_lower = [ext.lower().lstrip('.') for ext in extensions]
-        return [
-            item for item in items
-            if item.is_dir or item.extension in extensions_lower
-        ]
-    
+    def filter_by_extension(
+        items: list[FileSystemItem], extensions: list[str]
+    ) -> list[FileSystemItem]:
+        """
+        Filter items by file extensions.
+
+        Args:
+            items: Items to filter
+            extensions: Extension list to include
+
+        Returns:
+            Filtered list of items
+        """
+        extensions_lower = [ext.lower().lstrip(".") for ext in extensions]
+        return [item for item in items if item.is_dir or item.extension in extensions_lower]
+
     @staticmethod
-    def filter_by_name(items: List[FileSystemItem], pattern: str) -> List[FileSystemItem]:
-        """Filter items by name pattern (case-insensitive)."""
+    def filter_by_name(items: list[FileSystemItem], pattern: str) -> list[FileSystemItem]:
+        """
+        Filter items by name pattern (case-insensitive).
+
+        Args:
+            items: Items to filter
+            pattern: Substring pattern to match
+
+        Returns:
+            Filtered list of items
+        """
         pattern_lower = pattern.lower()
-        return [
-            item for item in items
-            if pattern_lower in item.name.lower()
-        ]
-    
+        return [item for item in items if pattern_lower in item.name.lower()]
+
     @staticmethod
     def filter_by_size(
-        items: List[FileSystemItem],
-        min_size: int = 0,
-        max_size: int = float('inf')
-    ) -> List[FileSystemItem]:
-        """Filter items by size range (in bytes)."""
-        return [
-            item for item in items
-            if item.is_dir or (min_size <= item.size <= max_size)
-        ]
+        items: list[FileSystemItem], min_size: int = 0, max_size: int = float("inf")
+    ) -> list[FileSystemItem]:
+        """
+        Filter items by size range in bytes.
+
+        Args:
+            items: Items to filter
+            min_size: Minimum size in bytes
+            max_size: Maximum size in bytes
+
+        Returns:
+            Filtered list of items
+        """
+        return [item for item in items if item.is_dir or (min_size <= item.size <= max_size)]

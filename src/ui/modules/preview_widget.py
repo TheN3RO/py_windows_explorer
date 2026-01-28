@@ -1,177 +1,286 @@
 """
-Preview widget for displaying text/code file contents with syntax highlighting,
-images, and PDF documents.
+Preview widget for displaying text/code file contents, images, and PDF documents.
+
+Supports syntax highlighting via Pygments and PDF rendering via PyMuPDF when
+those optional dependencies are available.
 """
+
 from pathlib import Path
-from typing import Optional, TYPE_CHECKING, Dict
-from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QTextEdit, 
-    QScrollArea, QStackedWidget, QPushButton, QSpinBox
-)
+from typing import TYPE_CHECKING, Optional
+
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QFont, QPixmap, QImage
+from PyQt6.QtGui import QFont, QImage, QPixmap
+from PyQt6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QSpinBox,
+    QStackedWidget,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
 
 if TYPE_CHECKING:
     from src.config.themes import Themes
 
 try:
     from pygments import highlight
-    from pygments.lexers import get_lexer_for_filename, TextLexer
     from pygments.formatters import HtmlFormatter
+    from pygments.lexers import TextLexer, get_lexer_for_filename
     from pygments.util import ClassNotFound
+
     PYGMENTS_AVAILABLE = True
 except ImportError:
     PYGMENTS_AVAILABLE = False
 
 try:
-    import fitz  # PyMuPDF
+    import fitz
+
     PYMUPDF_AVAILABLE = True
 except ImportError:
     PYMUPDF_AVAILABLE = False
 
-
-# Default list of previewable text/code file extensions
 PREVIEWABLE_EXTENSIONS = {
-    # Programming languages
-    'py', 'pyw', 'pyx', 'pxd', 'pxi',  # Python
-    'js', 'jsx', 'mjs', 'cjs',  # JavaScript
-    'ts', 'tsx',  # TypeScript
-    'c', 'h', 'cpp', 'hpp', 'cc', 'cxx', 'hxx',  # C/C++
-    'cs',  # C#
-    'java',  # Java
-    'kt', 'kts',  # Kotlin
-    'swift',  # Swift
-    'go',  # Go
-    'rs',  # Rust
-    'rb', 'erb',  # Ruby
-    'php', 'phtml',  # PHP
-    'pl', 'pm', 'pod',  # Perl
-    'lua',  # Lua
-    'r', 'rmd',  # R
-    'scala',  # Scala
-    'groovy',  # Groovy
-    'dart',  # Dart
-    'elm',  # Elm
-    'ex', 'exs',  # Elixir
-    'erl', 'hrl',  # Erlang
-    'hs', 'lhs',  # Haskell
-    'clj', 'cljs', 'cljc',  # Clojure
-    'fs', 'fsx', 'fsi',  # F#
-    'ml', 'mli',  # OCaml
-    'v', 'vh', 'sv', 'svh',  # Verilog/SystemVerilog
-    'vhd', 'vhdl',  # VHDL
-    
-    # Shell scripts
-    'sh', 'bash', 'zsh', 'fish',
-    'bat', 'cmd', 'ps1', 'psm1',  # Windows
-    
-    # Web
-    'html', 'htm', 'xhtml',
-    'css', 'scss', 'sass', 'less',
-    'vue', 'svelte',
-    
-    # Data/Config formats
-    'json', 'json5', 'jsonc',
-    'xml', 'xsl', 'xslt', 'xsd',
-    'yaml', 'yml',
-    'toml',
-    'ini', 'cfg', 'conf',
-    'properties',
-    'env',
-    
-    # Documentation/Text
-    'txt', 'text',
-    'md', 'markdown', 'mdown', 'mkd',
-    'rst', 'rest',
-    'adoc', 'asciidoc',
-    'tex', 'latex',
-    'org',
-    
-    # Build/Project files
-    'makefile', 'make', 'mk',
-    'cmake',
-    'gradle',
-    'dockerfile',
-    'vagrantfile',
-    
-    # Data
-    'csv', 'tsv',
-    'sql',
-    'graphql', 'gql',
-    
-    # Other
-    'log',
-    'diff', 'patch',
-    'gitignore', 'gitattributes', 'gitmodules',
-    'editorconfig',
-    'prettierrc', 'eslintrc', 'babelrc',
+    "py",
+    "pyw",
+    "pyx",
+    "pxd",
+    "pxi",
+    "js",
+    "jsx",
+    "mjs",
+    "cjs",
+    "ts",
+    "tsx",
+    "c",
+    "h",
+    "cpp",
+    "hpp",
+    "cc",
+    "cxx",
+    "hxx",
+    "cs",
+    "java",
+    "kt",
+    "kts",
+    "swift",
+    "go",
+    "rs",
+    "rb",
+    "erb",
+    "php",
+    "phtml",
+    "pl",
+    "pm",
+    "pod",
+    "lua",
+    "r",
+    "rmd",
+    "scala",
+    "groovy",
+    "dart",
+    "elm",
+    "ex",
+    "exs",
+    "erl",
+    "hrl",
+    "hs",
+    "lhs",
+    "clj",
+    "cljs",
+    "cljc",
+    "fs",
+    "fsx",
+    "fsi",
+    "ml",
+    "mli",
+    "v",
+    "vh",
+    "sv",
+    "svh",
+    "vhd",
+    "vhdl",
+    "sh",
+    "bash",
+    "zsh",
+    "fish",
+    "bat",
+    "cmd",
+    "ps1",
+    "psm1",
+    "html",
+    "htm",
+    "xhtml",
+    "css",
+    "scss",
+    "sass",
+    "less",
+    "vue",
+    "svelte",
+    "json",
+    "json5",
+    "jsonc",
+    "xml",
+    "xsl",
+    "xslt",
+    "xsd",
+    "yaml",
+    "yml",
+    "toml",
+    "ini",
+    "cfg",
+    "conf",
+    "properties",
+    "env",
+    "txt",
+    "text",
+    "md",
+    "markdown",
+    "mdown",
+    "mkd",
+    "rst",
+    "rest",
+    "adoc",
+    "asciidoc",
+    "tex",
+    "latex",
+    "org",
+    "makefile",
+    "make",
+    "mk",
+    "cmake",
+    "gradle",
+    "dockerfile",
+    "vagrantfile",
+    "csv",
+    "tsv",
+    "sql",
+    "graphql",
+    "gql",
+    "log",
+    "diff",
+    "patch",
+    "gitignore",
+    "gitattributes",
+    "gitmodules",
+    "editorconfig",
+    "prettierrc",
+    "eslintrc",
+    "babelrc",
 }
 
-# Image file extensions
 IMAGE_EXTENSIONS = {
-    'png', 'jpg', 'jpeg', 'gif', 'bmp', 'ico', 'webp',
-    'tiff', 'tif', 'svg', 'ppm', 'pgm', 'pbm', 'xbm', 'xpm'
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "bmp",
+    "ico",
+    "webp",
+    "tiff",
+    "tif",
+    "svg",
+    "ppm",
+    "pgm",
+    "pbm",
+    "xbm",
+    "xpm",
 }
 
-# Document file extensions (PDF only for now)
 DOCUMENT_EXTENSIONS = {
-    'pdf',
+    "pdf",
 }
 
 
 class PreviewWidget(QWidget):
-    """Widget for previewing text/code files, images, and PDF documents."""
-    
-    # Default max file size for preview (1 MB)
-    DEFAULT_MAX_PREVIEW_SIZE = 1024 * 1024  # 1 MB in bytes
-    
-    def __init__(self, max_preview_size: int = None, show_line_numbers: bool = True, 
-                 themes: Optional['Themes'] = None, enabled_types: Dict[str, bool] = None, 
-                 disabled_extensions: list = None, parent=None):
+    """
+    Widget for previewing text/code files, images, and PDF documents.
+
+    Attributes:
+        max_preview_size: Maximum file size in bytes for previews
+        show_line_numbers: Whether to show line numbers in text previews
+        themes: Optional theme provider for colors
+        enabled_types: Mapping of preview type flags
+        disabled_extensions: List of extensions disabled for preview
+        current_file: Currently previewed file, if any
+        pdf_document: Current PDF document handle
+        pdf_current_page: Current PDF page index
+        pdf_total_pages: Total pages in the current PDF
+    """
+
+    DEFAULT_MAX_PREVIEW_SIZE = 1024 * 1024
+
+    def __init__(
+        self,
+        max_preview_size: int = None,
+        show_line_numbers: bool = True,
+        themes: Optional["Themes"] = None,
+        enabled_types: dict[str, bool] = None,
+        disabled_extensions: list = None,
+        parent=None,
+    ):
+        """
+        Initialize the preview widget and its UI controls.
+
+        Args:
+            max_preview_size: Maximum file size in bytes for preview
+            show_line_numbers: Whether to show line numbers in text preview
+            themes: Optional theme provider
+            enabled_types: Mapping of preview type names to enabled flags
+            disabled_extensions: List of disabled extensions without dots
+            parent: Optional parent widget
+
+        Returns:
+            None
+        """
         super().__init__(parent)
         self.max_preview_size = max_preview_size or self.DEFAULT_MAX_PREVIEW_SIZE
         self.show_line_numbers = show_line_numbers
         self.themes = themes
         self.enabled_types = enabled_types or {"text_code": True, "images": True, "documents": True}
         self.disabled_extensions = disabled_extensions or []
-        self.current_file: Optional[Path] = None
-        
-        # PDF state
+        self.current_file: Path | None = None
+
         self.pdf_document = None
         self.pdf_current_page = 0
         self.pdf_total_pages = 0
-        
+
         self._setup_ui()
-    
+
     def _setup_ui(self) -> None:
-        """Setup the preview UI."""
+        """
+        Setup the preview widget layout and controls.
+
+        Args:
+            None
+
+        Returns:
+            None
+        """
         layout = QVBoxLayout(self)
         layout.setContentsMargins(5, 5, 5, 5)
         layout.setSpacing(5)
-        
-        # Header label showing filename
+
         self.header_label = QLabel("Preview")
         self.header_label.setObjectName("previewHeader")
         self.header_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self.header_label.setMaximumHeight(25)
         layout.addWidget(self.header_label)
-        
-        # Stacked widget for different preview types
+
         self.stacked_widget = QStackedWidget()
-        
-        # Page 0: Text display area with syntax highlighting
+
         self.text_display = QTextEdit()
         self.text_display.setReadOnly(True)
         self.text_display.setObjectName("previewContent")
         self.text_display.setLineWrapMode(QTextEdit.LineWrapMode.NoWrap)
-        
-        # Set monospace font
+
         font = QFont("Consolas", 10)
         font.setStyleHint(QFont.StyleHint.Monospace)
         self.text_display.setFont(font)
-        self.stacked_widget.addWidget(self.text_display)  # Index 0
-        
-        # Page 1: Image display with scroll area
+        self.stacked_widget.addWidget(self.text_display)
+
         self.image_scroll = QScrollArea()
         self.image_scroll.setWidgetResizable(True)
         self.image_scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -179,15 +288,13 @@ class PreviewWidget(QWidget):
         self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.image_label.setScaledContents(False)
         self.image_scroll.setWidget(self.image_label)
-        self.stacked_widget.addWidget(self.image_scroll)  # Index 1
-        
-        # Page 2: PDF display with navigation
+        self.stacked_widget.addWidget(self.image_scroll)
+
         self.pdf_container = QWidget()
         pdf_layout = QVBoxLayout(self.pdf_container)
         pdf_layout.setContentsMargins(0, 0, 0, 0)
         pdf_layout.setSpacing(5)
-        
-        # PDF page display
+
         self.pdf_scroll = QScrollArea()
         self.pdf_scroll.setWidgetResizable(True)
         self.pdf_scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -196,228 +303,248 @@ class PreviewWidget(QWidget):
         self.pdf_label.setScaledContents(False)
         self.pdf_scroll.setWidget(self.pdf_label)
         pdf_layout.addWidget(self.pdf_scroll)
-        
-        # PDF navigation controls
+
         self.pdf_nav_widget = QWidget()
         nav_layout = QHBoxLayout(self.pdf_nav_widget)
         nav_layout.setContentsMargins(5, 0, 5, 0)
         nav_layout.setSpacing(5)
-        
+
         self.btn_pdf_first = QPushButton("⏮")
         self.btn_pdf_first.setMaximumWidth(30)
         self.btn_pdf_first.setToolTip("First page")
         self.btn_pdf_first.clicked.connect(self._pdf_first_page)
         nav_layout.addWidget(self.btn_pdf_first)
-        
+
         self.btn_pdf_prev = QPushButton("◀")
         self.btn_pdf_prev.setMaximumWidth(30)
         self.btn_pdf_prev.setToolTip("Previous page")
         self.btn_pdf_prev.clicked.connect(self._pdf_prev_page)
         nav_layout.addWidget(self.btn_pdf_prev)
-        
+
         self.pdf_page_spin = QSpinBox()
         self.pdf_page_spin.setMinimum(1)
         self.pdf_page_spin.setMaximum(1)
         self.pdf_page_spin.setMaximumWidth(60)
         self.pdf_page_spin.valueChanged.connect(self._pdf_go_to_page)
         nav_layout.addWidget(self.pdf_page_spin)
-        
+
         self.pdf_page_label = QLabel("/ 1")
         nav_layout.addWidget(self.pdf_page_label)
-        
+
         self.btn_pdf_next = QPushButton("▶")
         self.btn_pdf_next.setMaximumWidth(30)
         self.btn_pdf_next.setToolTip("Next page")
         self.btn_pdf_next.clicked.connect(self._pdf_next_page)
         nav_layout.addWidget(self.btn_pdf_next)
-        
+
         self.btn_pdf_last = QPushButton("⏭")
         self.btn_pdf_last.setMaximumWidth(30)
         self.btn_pdf_last.setToolTip("Last page")
         self.btn_pdf_last.clicked.connect(self._pdf_last_page)
         nav_layout.addWidget(self.btn_pdf_last)
-        
+
         nav_layout.addStretch()
         pdf_layout.addWidget(self.pdf_nav_widget)
-        
-        self.stacked_widget.addWidget(self.pdf_container)  # Index 2
-        
+
+        self.stacked_widget.addWidget(self.pdf_container)
+
         layout.addWidget(self.stacked_widget)
-        
-        # Set minimum width for preview panel
+
         self.setMinimumWidth(200)
-    
+
     def set_max_preview_size(self, size_bytes: int) -> None:
-        """Set the maximum file size for preview.
-        
+        """
+        Set the maximum file size for preview.
+
         Args:
             size_bytes: Maximum file size in bytes
+
+        Returns:
+            None
         """
         self.max_preview_size = size_bytes
-    
+
     def set_show_line_numbers(self, show: bool) -> None:
-        """Set whether to show line numbers.
-        
+        """
+        Set whether to show line numbers in text previews.
+
         Args:
             show: True to show line numbers, False to hide
+
+        Returns:
+            None
         """
         self.show_line_numbers = show
-        # Refresh current file if one is loaded
         if self.current_file:
             self.preview_file(self.current_file)
-    
-    def set_enabled_types(self, enabled_types: Dict[str, bool]) -> None:
-        """Set which preview types are enabled.
-        
+
+    def set_enabled_types(self, enabled_types: dict[str, bool]) -> None:
+        """
+        Set which preview types are enabled.
+
         Args:
             enabled_types: Dict with keys 'text_code', 'images', 'documents'
+
+        Returns:
+            None
         """
         self.enabled_types = enabled_types
-    
+
     def set_disabled_extensions(self, disabled_extensions: list) -> None:
-        """Set list of disabled file extensions.
-        
+        """
+        Set list of disabled file extensions.
+
         Args:
             disabled_extensions: List of extensions (without dots) to disable
+
+        Returns:
+            None
         """
         self.disabled_extensions = disabled_extensions
-    
-    def _get_file_type(self, path: Path) -> Optional[str]:
-        """Determine the type of file for preview purposes.
-        
+
+    def _get_file_type(self, path: Path) -> str | None:
+        """
+        Determine the preview type for a file path.
+
         Args:
             path: Path to the file
-            
+
         Returns:
             'text_code', 'images', 'documents', or None if not previewable
         """
-        ext = path.suffix.lower().lstrip('.')
-        
+        ext = path.suffix.lower().lstrip(".")
+
         if ext in IMAGE_EXTENSIONS:
-            return 'images'
+            return "images"
         elif ext in DOCUMENT_EXTENSIONS:
-            return 'documents'
+            return "documents"
         elif ext in PREVIEWABLE_EXTENSIONS:
-            return 'text_code'
-        
-        # Check for extensionless files that might be text/code
+            return "text_code"
+
         name_lower = path.name.lower()
-        if name_lower in ('makefile', 'dockerfile', 'vagrantfile', 'gemfile', 
-                          'rakefile', 'procfile', 'brewfile', 'justfile',
-                          '.gitignore', '.gitattributes', '.editorconfig',
-                          '.prettierrc', '.eslintrc', '.babelrc'):
-            return 'text_code'
-        
+        if name_lower in (
+            "makefile",
+            "dockerfile",
+            "vagrantfile",
+            "gemfile",
+            "rakefile",
+            "procfile",
+            "brewfile",
+            "justfile",
+            ".gitignore",
+            ".gitattributes",
+            ".editorconfig",
+            ".prettierrc",
+            ".eslintrc",
+            ".babelrc",
+        ):
+            return "text_code"
+
         return None
-    
+
     def is_previewable(self, path: Path) -> bool:
-        """Check if a file can be previewed.
-        
+        """
+        Check if a file can be previewed based on type, settings, and size.
+
         Args:
             path: Path to the file
-            
+
         Returns:
             True if file can be previewed, False otherwise
         """
         if not path or not path.is_file():
             return False
-        
-        # Check if extension is disabled
-        ext = path.suffix.lower().lstrip('.')
+
+        ext = path.suffix.lower().lstrip(".")
         if ext in self.disabled_extensions:
             return False
-        
-        # Determine file type
+
         file_type = self._get_file_type(path)
         if not file_type:
             return False
-        
-        # Check if this type is enabled
+
         if not self.enabled_types.get(file_type, True):
             return False
-        
-        # Check for PDF without PyMuPDF
+
         if ext in DOCUMENT_EXTENSIONS and not PYMUPDF_AVAILABLE:
             return False
-        
-        # Check file size (except for PDFs which handle this differently)
-        if file_type != 'documents':
+
+        if file_type != "documents":
             try:
                 if path.stat().st_size > self.max_preview_size:
                     return False
             except OSError:
                 return False
-        
+
         return True
-    
+
     def preview_file(self, path: Path) -> bool:
-        """Load and display a file for preview.
-        
+        """
+        Load and display a file for preview.
+
         Args:
             path: Path to the file to preview
-            
+
         Returns:
             True if file was loaded successfully, False otherwise
         """
         if not self.is_previewable(path):
             self.clear_preview()
             return False
-        
+
         file_type = self._get_file_type(path)
-        
+
         try:
             file_size = path.stat().st_size
             size_str = self._format_size(file_size)
-            
-            if file_type == 'images':
+
+            if file_type == "images":
                 return self._preview_image(path, size_str)
-            elif file_type == 'documents':
+            elif file_type == "documents":
                 return self._preview_pdf(path, size_str)
             else:
                 return self._preview_text(path, size_str)
-            
+
         except Exception as e:
             self._show_error(f"Error reading file: {str(e)}")
             return False
-    
+
     def _preview_text(self, path: Path, size_str: str) -> bool:
-        """Preview a text/code file.
-        
+        """
+        Preview a text or code file with optional syntax highlighting.
+
         Args:
             path: Path to the file
             size_str: Formatted file size string
-            
+
         Returns:
             True if successful
         """
-        # Update header with filename and size
         self.header_label.setText(f"📄 {path.name} ({size_str})")
-        
-        # Read content with encoding detection
+
         content = self._read_file_content(path)
         if content is None:
             self._show_error("Unable to read file (encoding error)")
             return False
-        
-        # Apply syntax highlighting
+
         if PYGMENTS_AVAILABLE:
             highlighted_html = self._highlight_content(content, path)
             self.text_display.setHtml(highlighted_html)
         else:
-            # Fallback to plain text
             self.text_display.setPlainText(content)
-        
+
         self.stacked_widget.setCurrentIndex(0)
         self.current_file = path
         return True
-    
+
     def _preview_image(self, path: Path, size_str: str) -> bool:
-        """Preview an image file.
-        
+        """
+        Preview an image file and scale it to fit the viewport.
+
         Args:
             path: Path to the image file
             size_str: Formatted file size string
-            
+
         Returns:
             True if successful
         """
@@ -425,166 +552,210 @@ class PreviewWidget(QWidget):
         if pixmap.isNull():
             self._show_error("Unable to load image")
             return False
-        
-        # Get image dimensions
+
         width, height = pixmap.width(), pixmap.height()
         self.header_label.setText(f"🖼️ {path.name} ({width}×{height}, {size_str})")
-        
-        # Scale image to fit while maintaining aspect ratio
+
         available_width = self.image_scroll.viewport().width() - 20
         available_height = self.image_scroll.viewport().height() - 20
-        
+
         if available_width > 0 and available_height > 0:
             scaled_pixmap = pixmap.scaled(
-                available_width, available_height,
+                available_width,
+                available_height,
                 Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation
+                Qt.TransformationMode.SmoothTransformation,
             )
             self.image_label.setPixmap(scaled_pixmap)
         else:
             self.image_label.setPixmap(pixmap)
-        
+
         self.stacked_widget.setCurrentIndex(1)
         self.current_file = path
         return True
-    
+
     def _preview_pdf(self, path: Path, size_str: str) -> bool:
-        """Preview a PDF document.
-        
+        """
+        Preview a PDF document and initialize navigation state.
+
         Args:
             path: Path to the PDF file
             size_str: Formatted file size string
-            
+
         Returns:
             True if successful
         """
         if not PYMUPDF_AVAILABLE:
             self._show_error("PDF preview requires PyMuPDF library")
             return False
-        
+
         try:
-            # Close previous PDF if any
             if self.pdf_document:
                 self.pdf_document.close()
-            
+
             self.pdf_document = fitz.open(str(path))
             self.pdf_total_pages = len(self.pdf_document)
             self.pdf_current_page = 0
-            
-            # Update header
+
             self.header_label.setText(f"📑 {path.name} ({self.pdf_total_pages} pages, {size_str})")
-            
-            # Update navigation controls
+
             self.pdf_page_spin.blockSignals(True)
             self.pdf_page_spin.setMaximum(self.pdf_total_pages)
             self.pdf_page_spin.setValue(1)
             self.pdf_page_spin.blockSignals(False)
             self.pdf_page_label.setText(f"/ {self.pdf_total_pages}")
-            
-            # Render first page
+
             self._render_pdf_page(0)
-            
+
             self.stacked_widget.setCurrentIndex(2)
             self.current_file = path
             return True
-            
+
         except Exception as e:
             self._show_error(f"Error opening PDF: {str(e)}")
             return False
-    
+
     def _render_pdf_page(self, page_num: int) -> None:
-        """Render a specific PDF page.
-        
+        """
+        Render a specific PDF page into the preview area.
+
         Args:
             page_num: Zero-based page number
+
+        Returns:
+            None
         """
         if not self.pdf_document or page_num < 0 or page_num >= self.pdf_total_pages:
             return
-        
         page = self.pdf_document[page_num]
-        
-        # Calculate zoom to fit width
+
         available_width = self.pdf_scroll.viewport().width() - 20
         page_rect = page.rect
         zoom = max(1.0, available_width / page_rect.width) if available_width > 0 else 2.0
-        zoom = min(zoom, 3.0)  # Cap at 3x zoom
-        
-        # Render page to pixmap
+        zoom = min(zoom, 3.0)
+
         mat = fitz.Matrix(zoom, zoom)
         pix = page.get_pixmap(matrix=mat)
-        
-        # Convert to QImage then QPixmap
+
         img = QImage(pix.samples, pix.width, pix.height, pix.stride, QImage.Format.Format_RGB888)
         pixmap = QPixmap.fromImage(img)
-        
+
         self.pdf_label.setPixmap(pixmap)
         self.pdf_current_page = page_num
-        
-        # Update navigation state
+
         self._update_pdf_nav_state()
-    
+
     def _update_pdf_nav_state(self) -> None:
-        """Update PDF navigation button states."""
+        """
+        Update PDF navigation button enabled state.
+
+        Args:
+            None
+
+        Returns:
+            None
+        """
         at_first = self.pdf_current_page == 0
         at_last = self.pdf_current_page >= self.pdf_total_pages - 1
-        
+
         self.btn_pdf_first.setEnabled(not at_first)
         self.btn_pdf_prev.setEnabled(not at_first)
         self.btn_pdf_next.setEnabled(not at_last)
         self.btn_pdf_last.setEnabled(not at_last)
-    
+
     def _pdf_first_page(self) -> None:
-        """Go to first PDF page."""
+        """
+        Navigate to the first PDF page.
+
+        Args:
+            None
+
+        Returns:
+            None
+        """
         self.pdf_page_spin.setValue(1)
-    
+
     def _pdf_prev_page(self) -> None:
-        """Go to previous PDF page."""
+        """
+        Navigate to the previous PDF page.
+
+        Args:
+            None
+
+        Returns:
+            None
+        """
         if self.pdf_current_page > 0:
             self.pdf_page_spin.setValue(self.pdf_current_page)
-    
+
     def _pdf_next_page(self) -> None:
-        """Go to next PDF page."""
+        """
+        Navigate to the next PDF page.
+
+        Args:
+            None
+
+        Returns:
+            None
+        """
         if self.pdf_current_page < self.pdf_total_pages - 1:
             self.pdf_page_spin.setValue(self.pdf_current_page + 2)
-    
+
     def _pdf_last_page(self) -> None:
-        """Go to last PDF page."""
+        """
+        Navigate to the last PDF page.
+
+        Args:
+            None
+
+        Returns:
+            None
+        """
         self.pdf_page_spin.setValue(self.pdf_total_pages)
-    
+
     def _pdf_go_to_page(self, page: int) -> None:
-        """Go to a specific PDF page (1-based from spinbox)."""
+        """
+        Navigate to a specific PDF page by one-based index.
+
+        Args:
+            page: One-based page number
+
+        Returns:
+            None
+        """
         self._render_pdf_page(page - 1)
-    
-    def _read_file_content(self, path: Path) -> Optional[str]:
-        """Read file content with encoding detection.
-        
+
+    def _read_file_content(self, path: Path) -> str | None:
+        """
+        Read file content using common encodings.
+
         Args:
             path: Path to the file
-            
+
         Returns:
             File content as string, or None if unable to decode
         """
-        # Try common encodings
-        encodings = ['utf-8', 'utf-8-sig', 'latin-1', 'cp1252', 'ascii']
-        
+        encodings = ["utf-8", "utf-8-sig", "latin-1", "cp1252", "ascii"]
+
         for encoding in encodings:
             try:
-                with open(path, 'r', encoding=encoding) as f:
+                with open(path, encoding=encoding) as f:
                     return f.read()
             except UnicodeDecodeError:
                 continue
             except Exception:
                 return None
-        
+
         return None
-    
+
     def _highlight_content(self, content: str, path: Path) -> str:
-        """Apply syntax highlighting to content using Pygments.
-        
+        """
+        Apply syntax highlighting to content using Pygments.
+
         Args:
             content: File content
             path: Path to determine lexer
-            
+
         Returns:
             HTML string with syntax highlighting
         """
@@ -592,36 +763,31 @@ class PreviewWidget(QWidget):
             lexer = get_lexer_for_filename(path.name, stripall=True)
         except ClassNotFound:
             lexer = TextLexer()
-        
-        # Create formatter with dark theme styling
+
         formatter = HtmlFormatter(
-            style='monokai',
+            style="monokai",
             noclasses=True,
             nowrap=False,
-            linenos='table' if self.show_line_numbers else False,
-            cssclass='highlight',
-            prestyles='font-family: Consolas, Monaco, monospace; font-size: 10pt;'
+            linenos="table" if self.show_line_numbers else False,
+            cssclass="highlight",
+            prestyles="font-family: Consolas, Monaco, monospace; font-size: 10pt;",
         )
-        
-        # Generate highlighted HTML
+
         highlighted = highlight(content, lexer, formatter)
-        
-        # Get theme colors
+
         if self.themes:
-            bg_color = self.themes.get_color('background')
-            bg_alt_color = self.themes.get_color('background_alt')
-            text_secondary_color = self.themes.get_color('text_secondary')
-            border_color = self.themes.get_color('border')
-            text_color = self.themes.get_color('text')
+            bg_color = self.themes.get_color("background")
+            bg_alt_color = self.themes.get_color("background_alt")
+            text_secondary_color = self.themes.get_color("text_secondary")
+            border_color = self.themes.get_color("border")
+            text_color = self.themes.get_color("text")
         else:
-            # Fallback to dark theme colors
-            bg_color = '#1e1e1e'
-            bg_alt_color = '#252526'
-            text_secondary_color = '#858585'
-            border_color = '#3e3e42'
-            text_color = '#d4d4d4'
-        
-        # Wrap in full HTML with theme-based styling
+            bg_color = "#1e1e1e"
+            bg_alt_color = "#252526"
+            text_secondary_color = "#858585"
+            border_color = "#3e3e42"
+            text_color = "#d4d4d4"
+
         html = f"""
         <html>
         <head>
@@ -663,9 +829,17 @@ class PreviewWidget(QWidget):
         </html>
         """
         return html
-    
+
     def clear_preview(self) -> None:
-        """Clear the preview display."""
+        """
+        Clear the preview display and reset state.
+
+        Args:
+            None
+
+        Returns:
+            None
+        """
         self.header_label.setText("Preview")
         self.text_display.clear()
         self.image_label.clear()
@@ -675,37 +849,46 @@ class PreviewWidget(QWidget):
             self.pdf_document = None
         self.current_file = None
         self.stacked_widget.setCurrentIndex(0)
-    
+
     def _show_error(self, message: str) -> None:
-        """Show an error message in the preview.
-        
+        """
+        Show an error message in the preview area.
+
         Args:
             message: Error message to display
+
+        Returns:
+            None
         """
         self.stacked_widget.setCurrentIndex(0)
         self.text_display.setPlainText(message)
-    
+
     def _format_size(self, size: int) -> str:
-        """Format file size for display.
-        
+        """
+        Format file size for display.
+
         Args:
             size: File size in bytes
-            
+
         Returns:
             Human-readable size string
         """
-        for unit in ['B', 'KB', 'MB', 'GB']:
+        for unit in ["B", "KB", "MB", "GB"]:
             if size < 1024.0:
                 return f"{size:.1f} {unit}"
             size /= 1024.0
         return f"{size:.1f} TB"
-    
+
     def show_file_too_large(self, path: Path, size: int) -> None:
-        """Show message when file is too large to preview.
-        
+        """
+        Show message when file is too large to preview.
+
         Args:
             path: Path to the file
             size: Actual file size
+
+        Returns:
+            None
         """
         self.header_label.setText(f"📄 {path.name}")
         max_size_str = self._format_size(self.max_preview_size)
@@ -717,16 +900,20 @@ class PreviewWidget(QWidget):
             f"Max preview size: {max_size_str}\n\n"
             f"You can adjust the max preview size in Settings."
         )
-    
+
     def show_not_previewable(self, path: Path) -> None:
-        """Show message when file type is not previewable.
-        
+        """
+        Show message when file type is not previewable.
+
         Args:
             path: Path to the file
+
+        Returns:
+            None
         """
         self.header_label.setText(f"📄 {path.name}")
         ext = path.suffix if path.suffix else "(no extension)"
-        
+
         file_type = self._get_file_type(path)
         if file_type and not self.enabled_types.get(file_type, True):
             type_names = {"text_code": "Text/Code", "images": "Images", "documents": "Documents"}
@@ -742,6 +929,6 @@ class PreviewWidget(QWidget):
                 f"Extension: {ext}\n\n"
                 f"Supported types: text/code files, images, and PDFs."
             )
-        
+
         self.stacked_widget.setCurrentIndex(0)
         self.text_display.setPlainText(message)

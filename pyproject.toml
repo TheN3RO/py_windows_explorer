@@ -37,9 +37,15 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
     "pytest-qt>=4.2.0",
+    "pytest-mock>=3.11.1",
+    "pytest-asyncio>=0.21.0",
     "black>=23.0.0",
     "pylint>=3.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.5.0",
+    "flake8>=6.1.0",
 ]
 
 [project.scripts]
@@ -48,13 +54,92 @@ py-explorer = "src.main:main"
 [tool.setuptools]
 package-dir = {"" = "."}
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["src*"]
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+exclude = [
+    ".git",
+    ".pytest_cache",
+    "__pycache__",
+    "build",
+    "dist",
+    "venv",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "N",   # pep8-naming
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+]
+ignore = [
+    "E501",  # line-length (handled by formatter)
+    "N802",  # function name should be lowercase (Qt uses camelCase)
+    "N803",  # argument name should be lowercase (Qt uses camelCase)
+    "N806",  # variable in function should be lowercase (Qt uses camelCase)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
 
 [tool.black]
 line-length = 100
-target-version = ['py310']
+target-version = ["py310"]
+exclude = '''
+/(
+    \.git
+  | \.pytest_cache
+  | __pycache__
+  | build
+  | dist
+  | venv
+)/
+'''
 
-[tool.pylint.messages_control]
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = false
+warn_unused_configs = true
+ignore_missing_imports = true
+disallow_untyped_defs = false
+check_untyped_defs = false
+no_implicit_optional = false
+strict_optional = false
+disable_error_code = ["assignment", "union-attr", "attr-defined", "index", "operator", "return-value", "arg-type", "method-assign", "no-any-return", "dict-item"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+ignore_errors = true
+
+[tool.pylint.main]
+disable = [
+    "C0111",  # missing-docstring (enforced via docstrings)
+    "C0103",  # invalid-name (Qt-style naming)
+    "R0903",  # too-few-public-methods (common in Qt)
+    "W0212",  # protected-access (common in Qt internals)
+    "E0401",  # import-error (win32com.shell is dynamically generated)
+    "E0611",  # no-name-in-module (PyQt6/win32 modules)
+    "E1101",  # no-member (pywintypes.error is dynamically created)
+]
+extension-pkg-allow-list = ["PyQt6", "win32api", "win32clipboard", "win32com", "pywintypes"]
+fail-under = 9.0
+
+[tool.pylint.design]
+max-locals = 15
+max-branches = 12
+max-attributes = 10
+max-args = 7
+
+[tool.pylint.format]
 max-line-length = 100
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
