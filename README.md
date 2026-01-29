@@ -6,7 +6,7 @@ Windows‑native, dwupanelowy eksplorator plików napisany w Pythonie (PyQt6) z 
 - Python: **3.10+**
 - Licencja: **MIT**
 
-Szukasz instrukcji „dla użytkownika”? Zobacz: [INSTRUKCJA_UŻYTKOWANIA.md](INSTRUKCJA_UŻYTKOWANIA.md)
+Instrukcji dla użytkownika - [INSTRUKCJA_UŻYTKOWANIA.md](INSTRUKCJA_UŻYTKOWANIA.md)
 
 ## Najważniejsze funkcje
 
