@@ -9,7 +9,7 @@ Ta instrukcja opisuje, jak używać program **Python Explorer**. Wszystkie nazwy
 
 Jeśli program był już uruchomiony i próbujesz uruchomić go ponownie, może pojawić się okno **Open in Python Explorer**.
 
-## 2) Okno główne — co widzisz
+## 2) Okno główne
 
 W oknie są trzy główne części:
 
@@ -17,17 +17,17 @@ W oknie są trzy główne części:
 2. Dwie listy plików i folderów:
    - lewa lista (z polem **Enter path (Left)...**)
    - prawa lista (z polem **Enter path (Right)...**)
-3. (Opcjonalnie) **Preview** — podgląd pliku po prawej stronie.
+3. (Opcjonalnie) **Preview** - podgląd pliku po prawej stronie.
 
-Na dole jest pasek z krótkimi komunikatami (np. ile elementów jest w folderze).
+Na dole jest pasek z krótkimi komunikatami (np. ile elementów jest w folderze, rozmiar wybranego pliku).
 
 ## 3) Panel boczny (po lewej)
 
-W panelu bocznym zobaczysz sekcje:
+W panelu bocznym znajdują się sekcje:
 
-- **Recent Folders** – ostatnio używane foldery
-- **This PC** – dyski (np. **C:**) i typowe foldery (np. **Desktop**, **Documents**, **Downloads**)
-- **Favorites** – ulubione foldery
+- **Recent Folders** - ostatnio używane foldery
+- **This PC** - dyski (np. **C:**) i typowe foldery (np. **Desktop**, **Documents**, **Downloads**)
+- **Favorites** - ulubione foldery
 
 ### Otwieranie folderu z panelu bocznego
 
@@ -40,11 +40,11 @@ Kliknij prawym przyciskiem na folder w panelu bocznym, aby zobaczyć menu.
 
 Możesz zobaczyć m.in.:
 
-- **Open in Left Pane** – otwiera folder w lewej liście
-- **Open in Right Pane** – otwiera folder w prawej liście
-- **Add to Favorites** – dodaje folder do **Favorites**
-- **Remove from Favorites** – usuwa folder z **Favorites**
-- **Clear Recent Folders** – czyści listę w **Recent Folders**
+- **Open in Left Pane** - otwiera folder w lewej liście
+- **Open in Right Pane** - otwiera folder w prawej liście
+- **Add to Favorites** - dodaje folder do **Favorites**
+- **Remove from Favorites** - usuwa folder z **Favorites**
+- **Clear Recent Folders** - czyści listę w **Recent Folders**
 
 ## 4) Dwie listy plików i folderów (lewa i prawa)
 
@@ -88,10 +88,10 @@ Jeśli dla tego typu pliku masz ustawione własne edytory, program może:
 
 W listach plików są kolumny:
 
-- **Name** – nazwa
-- **Size** – rozmiar (dla plików)
-- **Type** – typ (dla folderów: **Folder**)
-- **Modified** – data i godzina zmiany
+- **Name** - nazwa
+- **Size** - rozmiar (dla plików)
+- **Type** - typ (dla folderów: **Folder**)
+- **Modified** - data i godzina zmiany
 
 ## 6) Menu po kliknięciu prawym przyciskiem na pliku lub folderze
 
@@ -99,28 +99,28 @@ Kliknij prawym przyciskiem na pliku lub folderze w liście.
 
 ### Dla pliku możesz zobaczyć:
 
-- **Open** – otwiera plik
-- **Open With** – wybór programu (jeśli jest dostępny)
-- **Cut** – przygotowuje do przeniesienia
-- **Copy** – kopiuje
-- **Paste** – wkleja (pojawia się, gdy coś jest przygotowane do wklejenia)
-- **Rename** – zmiana nazwy
-- **Delete (to Recycle Bin)** – usuwa do kosza
-- **Properties** – pokazuje okno właściwości pliku
+- **Open** - otwiera plik
+- **Open With** - wybór programu (jeśli jest dostępny)
+- **Cut** - przygotowuje do przeniesienia
+- **Copy** - kopiuje
+- **Paste** - wkleja (pojawia się, gdy coś jest przygotowane do wklejenia)
+- **Rename** - zmiana nazwy
+- **Delete (to Recycle Bin)** - usuwa do kosza
+- **Properties** - pokazuje okno właściwości pliku
 
 ### Dla folderu możesz zobaczyć:
 
-- **Open in Explorer** – otwiera folder w Eksploratorze Windows
-- **Open in Terminal** – otwiera folder w oknie poleceń
-- **Add to Favorites** / **Remove from Favorites** – dodaje lub usuwa z ulubionych
+- **Open in Explorer** - otwiera folder w Eksploratorze Windows
+- **Open in Terminal** - otwiera folder w oknie poleceń
+- **Add to Favorites** / **Remove from Favorites** - dodaje lub usuwa z ulubionych
 - (oraz te same opcje co wyżej: **Cut**, **Copy**, **Paste**, **Rename**, **Delete (to Recycle Bin)**, **Properties**)
 
 ### Usuwanie (do kosza)
 
 Po wybraniu **Delete (to Recycle Bin)** pojawi się pytanie w oknie **Confirm Delete**:
 
-- jeśli wybierzesz **Yes** – element trafi do kosza
-- jeśli wybierzesz **No** – nic się nie zmieni
+- jeśli wybierzesz **Yes** - element trafi do kosza
+- jeśli wybierzesz **No** - nic się nie zmieni
 
 ## 7) Zmiana nazwy (Rename)
 
@@ -137,18 +137,18 @@ Na górze są przyciski z ikonami. Najłatwiej je rozpoznać po podpowiedzi, kt�
 
 Najważniejsze podpowiedzi, które możesz zobaczyć:
 
-- **Go back (Alt+Left)** – wraca do poprzedniego folderu
-- **Go forward (Alt+Right)** – przechodzi do następnego folderu
-- **Add New Item (Ctrl+N)** – menu tworzenia nowego elementu
-- **Refresh (F5)** – odświeża widok
-- **Show Search/Filter Options** – pokazuje dodatkowy pasek wyszukiwania i sortowania
+- **Go back (Alt+Left)** - wraca do poprzedniego folderu
+- **Go forward (Alt+Right)** - przechodzi do następnego folderu
+- **Add New Item (Ctrl+N)** - menu tworzenia nowego elementu
+- **Refresh (F5)** - odświeża widok
+- **Show Search/Filter Options** - pokazuje dodatkowy pasek wyszukiwania i sortowania
 
 ### „Add New Item (Ctrl+N)”
 
 Po kliknięciu pojawia się menu:
 
-- **New Folder** – tworzy nowy folder
-- **New File** – tworzy nowy plik
+- **New Folder** - tworzy nowy folder
+- **New File** - tworzy nowy plik
 
 Program poprosi o nazwę w oknie:
 
@@ -174,7 +174,7 @@ W polu **Sort:** wybierasz, według czego program ma uporządkować listę, np. 
 
 ### Group
 
-W polu **Group:** wybierasz grupowanie, np. **None**, **Type**, **Extension**, **Modified Date**, **Size**.
+W polu **Group:** wybierasz grupowanie elementów listy, np. **None**, **Type**, **Extension**, **Modified Date**, **Size**.
 
 ## 10) Podgląd pliku (Preview)
 
@@ -193,28 +193,28 @@ Jeśli nie da się zrobić podglądu, zobaczysz informację „Cannot preview th
 
 ### File
 
-- **Open Location...** – wybór folderu w oknie **Select Directory**
-- **Exit** – zamyka okno programu
+- **Open Location...** - wybór folderu w oknie **Select Directory**
+- **Exit** - zamyka okno programu
 
 ### Navigate
 
-- **Back** – cofnięcie
-- **Forward** – przejście do przodu
+- **Back** - cofnięcie
+- **Forward** - przejście do przodu
 
 ### View
 
-- **Show Hidden Files** – pokazuje ukryte pliki
-- **Show System Files** – pokazuje pliki systemowe
-- **Show Preview Pane** – pokazuje/ukrywa **Preview**
-- **Refresh** – odświeża widok
+- **Show Hidden Files** - pokazuje ukryte pliki
+- **Show System Files** - pokazuje pliki systemowe
+- **Show Preview Pane** - pokazuje/ukrywa **Preview**
+- **Refresh** - odświeża widok
 
 ### Tools
 
-- **Settings...** – otwiera ustawienia
+- **Settings...** - otwiera ustawienia
 
 ### Help
 
-- **About** – pokazuje okno „About Python Explorer”
+- **About** - pokazuje okno „About Python Explorer”
 
 ## 12) Ustawienia (Settings)
 
@@ -229,17 +229,17 @@ W oknie **Settings** są zakładki:
 
 Na dole są przyciski:
 
-- **OK** – zapisuje i zamyka
-- **Cancel** – zamyka bez zapisywania
-- **Apply** – zapisuje bez zamykania
+- **OK** - zapisuje i zamyka
+- **Cancel** - zamyka bez zapisywania
+- **Apply** - zapisuje bez zamykania
 
 ### Zakładka „General”
 
 W tej zakładce możesz zaznaczać opcje, np.:
 
-- **Automatically select first matching editor** – gdy jest włączone, program sam wybiera pierwszy pasujący edytor do pliku
-- **Run at Windows startup** – uruchamia program razem z Windows
-- **Show tray notification when minimizing** – pokazuje powiadomienie przy ukryciu do zasobnika
+- **Automatically select first matching editor** - gdy jest włączone, program sam wybiera pierwszy pasujący edytor do pliku
+- **Run at Windows startup** - uruchamia program razem z Windows
+- **Show tray notification when minimizing** - pokazuje powiadomienie przy ukryciu do zasobnika
 
 ### Zakładka „Editors”
 
@@ -247,15 +247,15 @@ Tutaj dodajesz programy, w których mają otwierać się wybrane pliki.
 
 Przyciski:
 
-- **Add Editor...** – dodaje nowy program
-- **Edit...** – zmienia zaznaczony program
-- **Remove** – usuwa zaznaczony program
+- **Add Editor...** - dodaje nowy program
+- **Edit...** - zmienia zaznaczony program
+- **Remove** - usuwa zaznaczony program
 
 W oknie **Editor Settings**:
 
 - pole **Name:** – nazwa (np. Notepad++)
-- pole **Executable:** i przycisk **Browse...** – wybór pliku programu
-- pole **File Extensions:** – wpisz np. `.txt, .py` albo `*` (dla wszystkich)
+- pole **Executable:** i przycisk **Browse...** - wybór pliku programu
+- pole **File Extensions:** - wpisz np. `.txt, .py` albo `*` (dla wszystkich)
 - przyciski **OK** i **Cancel**
 
 ### Zakładka „Display”
@@ -276,8 +276,8 @@ Jest też część **Preview Pane**, np.:
 
 Tu możesz zmienić skróty klawiaturowe.
 
-- przycisk **Change...** – zmienia skrót dla danej akcji
-- przycisk **Reset to Defaults** – przywraca skróty domyślne
+- przycisk **Change...** - zmienia skrót dla danej akcji
+- przycisk **Reset to Defaults** - przywraca skróty domyślne
 
 ## 13) Ikona w zasobniku (obok zegara)
 
@@ -285,5 +285,5 @@ Gdy zamkniesz okno, program może schować się do zasobnika (zamiast całkowici
 
 Kliknij prawym przyciskiem ikonę programu w zasobniku:
 
-- **Show** – pokazuje okno
-- **Exit** – zamyka program
+- **Show** - pokazuje okno
+- **Exit** - zamyka program
