@@ -22,9 +22,6 @@ class PaneChoiceDialog(QDialog):
         Args:
             path: Folder path to display
             parent: Optional parent widget
-
-        Returns:
-            None
         """
         super().__init__(parent)
         self.setWindowTitle("Open in Python Explorer")
@@ -59,9 +56,6 @@ class PaneChoiceDialog(QDialog):
 
         Args:
             pane: Selected pane identifier
-
-        Returns:
-            None
         """
         self.chosen_pane = pane
         self.accept()

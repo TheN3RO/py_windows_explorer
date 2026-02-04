@@ -29,12 +29,6 @@ def main():
 
     Initializes the Qt application, applies theming, parses startup arguments,
     enforces a single running instance, and wires IPC to open paths in panes.
-
-    Args:
-        None
-
-    Returns:
-        None
     """
     QApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
@@ -82,12 +76,6 @@ def main():
     def handle_new_connection():
         """
         Handle IPC messages from other instances and open paths as needed.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         client = local_server.nextPendingConnection()
         if client:
@@ -119,12 +107,6 @@ def main():
         def on_hotkey_pressed():
             """
             Emit a signal to restore the window from the global hotkey handler.
-
-            Args:
-                None
-
-            Returns:
-                None
             """
             window.show_window_signal.emit()
 

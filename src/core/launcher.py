@@ -23,9 +23,6 @@ class FileLauncher:
 
         Args:
             settings: Settings instance used for editor associations
-
-        Returns:
-            None
         """
         self.settings = settings
 

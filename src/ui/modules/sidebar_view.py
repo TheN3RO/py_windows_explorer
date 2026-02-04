@@ -36,9 +36,6 @@ class SidebarView(QTreeWidget):
         Args:
             settings: Settings instance
             parent: Optional parent widget
-
-        Returns:
-            None
         """
         super().__init__(parent)
 
@@ -77,9 +74,6 @@ class SidebarView(QTreeWidget):
 
         Args:
             item: Tree item that was expanded
-
-        Returns:
-            None
         """
         if item.childCount() > 0 and item.parent() is None:
             item.setIcon(0, self.icon_expanded)
@@ -90,9 +84,6 @@ class SidebarView(QTreeWidget):
 
         Args:
             item: Tree item that was collapsed
-
-        Returns:
-            None
         """
         if item.childCount() > 0 and item.parent() is None:
             item.setIcon(0, self.icon_collapsed)
@@ -103,9 +94,6 @@ class SidebarView(QTreeWidget):
 
         Args:
             event: Key press event
-
-        Returns:
-            None
         """
         if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
             if event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right):
@@ -125,12 +113,6 @@ class SidebarView(QTreeWidget):
     def refresh(self) -> None:
         """
         Refresh the sidebar content.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.clear()
 
@@ -222,9 +204,6 @@ class SidebarView(QTreeWidget):
         Args:
             item: Tree item that was clicked
             column: Column index clicked
-
-        Returns:
-            None
         """
         if item.parent() is None:
             return
@@ -241,9 +220,6 @@ class SidebarView(QTreeWidget):
 
         Args:
             position: Position in widget coordinates
-
-        Returns:
-            None
         """
         item = self.itemAt(position)
         if not item or item.parent() is None:
@@ -291,9 +267,6 @@ class SidebarView(QTreeWidget):
 
         Args:
             path: Folder path to add
-
-        Returns:
-            None
         """
         if self.settings.add_favorite_folder(str(path)):
             self.settings.save()
@@ -309,9 +282,6 @@ class SidebarView(QTreeWidget):
 
         Args:
             path: Folder path to remove
-
-        Returns:
-            None
         """
         if self.settings.remove_favorite_folder(str(path)):
             self.settings.save()
@@ -320,12 +290,6 @@ class SidebarView(QTreeWidget):
     def _clear_recent(self) -> None:
         """
         Clear recent folders and refresh the sidebar.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         reply = QMessageBox.question(
             self,

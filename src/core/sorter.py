@@ -188,9 +188,6 @@ class FileSorter:
 class FileFilter:
     """
     Filter file system items based on various criteria.
-
-    Attributes:
-        None
     """
 
     @staticmethod

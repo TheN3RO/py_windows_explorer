@@ -26,9 +26,6 @@ class MenuView(QMenuBar):
 
         Args:
             parent: Parent widget
-
-        Returns:
-            None
         """
         super().__init__(parent)
         self.parent_window = parent
@@ -40,12 +37,6 @@ class MenuView(QMenuBar):
     def _create_menus(self) -> None:
         """
         Create all menu items.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window:
             return
@@ -122,12 +113,6 @@ class MenuView(QMenuBar):
     def _go_back(self) -> None:
         """
         Navigate backward in history.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if self.parent_window and hasattr(self.parent_window, "navigation_handler"):
             self.parent_window.navigation_handler.go_back()
@@ -135,12 +120,6 @@ class MenuView(QMenuBar):
     def _go_forward(self) -> None:
         """
         Navigate forward in history.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if self.parent_window and hasattr(self.parent_window, "navigation_handler"):
             self.parent_window.navigation_handler.go_forward()
@@ -148,12 +127,6 @@ class MenuView(QMenuBar):
     def open_location(self) -> None:
         """
         Open a directory selection dialog.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window:
             return
@@ -171,12 +144,6 @@ class MenuView(QMenuBar):
     def open_settings(self) -> None:
         """
         Open the settings dialog.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window:
             return
@@ -202,12 +169,6 @@ class MenuView(QMenuBar):
     def refresh(self) -> None:
         """
         Refresh the current directory views.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window:
             return
@@ -225,9 +186,6 @@ class MenuView(QMenuBar):
 
         Args:
             checked: True to show hidden files, False to hide
-
-        Returns:
-            None
         """
         if not self.parent_window:
             return
@@ -243,9 +201,6 @@ class MenuView(QMenuBar):
 
         Args:
             checked: True to show system files, False to hide
-
-        Returns:
-            None
         """
         if not self.parent_window:
             return
@@ -261,9 +216,6 @@ class MenuView(QMenuBar):
 
         Args:
             checked: True to show the preview pane, False to hide
-
-        Returns:
-            None
         """
         if not self.parent_window:
             return
@@ -273,12 +225,6 @@ class MenuView(QMenuBar):
     def show_about(self) -> None:
         """
         Show the About dialog.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window:
             return

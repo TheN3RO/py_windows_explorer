@@ -44,9 +44,6 @@ class FileListView(QTreeWidget):
 
         Args:
             parent: Optional parent widget
-
-        Returns:
-            None
         """
         super().__init__(parent)
 
@@ -83,9 +80,6 @@ class FileListView(QTreeWidget):
 
         Args:
             event: Key event dispatched by Qt
-
-        Returns:
-            None
         """
         if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
             if event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right):
@@ -130,9 +124,6 @@ class FileListView(QTreeWidget):
 
         Args:
             offset: Number of rows to move selection by
-
-        Returns:
-            None
         """
         current_item = self.currentItem()
         if not current_item:
@@ -156,9 +147,6 @@ class FileListView(QTreeWidget):
 
         Args:
             path: Directory path to display
-
-        Returns:
-            None
         """
         if self.file_manager.set_path(path):
             self.refresh()
@@ -169,9 +157,6 @@ class FileListView(QTreeWidget):
 
         Args:
             restore_selection: Whether to restore the previous selection
-
-        Returns:
-            None
         """
         selected_paths = []
         if restore_selection:
@@ -196,9 +181,6 @@ class FileListView(QTreeWidget):
 
         Args:
             item: File system item to render
-
-        Returns:
-            None
         """
         tree_item = QTreeWidgetItem()
         icon = self.icon_provider.icon(QFileInfo(str(item.path)))
@@ -233,9 +215,6 @@ class FileListView(QTreeWidget):
         Args:
             item: Item that was double-clicked
             column: Column index that received the click
-
-        Returns:
-            None
         """
         path_str = item.data(0, Qt.ItemDataRole.UserRole)
         if path_str:
@@ -245,12 +224,6 @@ class FileListView(QTreeWidget):
     def _on_selection_changed(self) -> None:
         """
         Handle selection change events to emit the selected path.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         selected = self.selectedItems()
         if selected:
@@ -264,9 +237,6 @@ class FileListView(QTreeWidget):
 
         Args:
             position: Position within the viewport
-
-        Returns:
-            None
         """
         item = self.itemAt(position)
         if not item:
@@ -280,9 +250,6 @@ class FileListView(QTreeWidget):
     def get_selected_paths(self) -> list[Path]:
         """
         Get paths of all selected items.
-
-        Args:
-            None
 
         Returns:
             List of selected paths
@@ -300,9 +267,6 @@ class FileListView(QTreeWidget):
 
         Args:
             paths: List of paths to select
-
-        Returns:
-            None
         """
         if not paths:
             return
@@ -330,9 +294,6 @@ class FileListView(QTreeWidget):
         Args:
             criteria: Sorting criteria to apply
             order: Sort order direction
-
-        Returns:
-            None
         """
         self.current_items = FileSorter.sort_items(
             self.current_items, criteria, order, folders_first=True
@@ -345,9 +306,6 @@ class FileListView(QTreeWidget):
 
         Args:
             criteria: Grouping criteria to apply
-
-        Returns:
-            None
         """
         self.clear()
 
@@ -377,12 +335,6 @@ class FileListView(QTreeWidget):
     def _rebuild_tree(self) -> None:
         """
         Rebuild the tree from the current item list.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.clear()
         for item in self.current_items:
@@ -394,9 +346,6 @@ class FileListView(QTreeWidget):
 
         Args:
             pattern: Substring pattern to match
-
-        Returns:
-            None
         """
         if not pattern:
             self._rebuild_tree()
@@ -414,12 +363,6 @@ class FileListView(QTreeWidget):
         Start inline rename mode for the selected file or directory.
 
         Selects only the name stem to match Windows-like rename behavior.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         selected_items = self.selectedItems()
 
@@ -452,9 +395,6 @@ class FileListView(QTreeWidget):
         Args:
             item: Tree item being renamed
             edit: Line edit used for the rename input
-
-        Returns:
-            None
         """
         try:
             edit.returnPressed.disconnect()
@@ -501,9 +441,6 @@ class FileListView(QTreeWidget):
         Args:
             item: Tree item that was being renamed
             edit: Line edit widget used for the rename input
-
-        Returns:
-            None
         """
         if self._renaming_item is None:
             return

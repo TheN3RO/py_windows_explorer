@@ -24,9 +24,6 @@ class ContextMenuIntegration:
         """
         Get the path to the current executable or script.
 
-        Args:
-            None
-
         Returns:
             Path to the executable or script
         """

@@ -55,9 +55,6 @@ class ToolbarView(QToolBar):
 
         Args:
             parent: Parent widget
-
-        Returns:
-            None
         """
         super().__init__("Navigation Toolbar", parent)
         self.parent_window = parent
@@ -89,12 +86,6 @@ class ToolbarView(QToolBar):
     def _setup_toolbar(self) -> None:
         """
         Setup toolbar widgets.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.btn_back = QPushButton()
         back_icon_path = get_asset_path("icon/arrow-small-left.png")
@@ -153,12 +144,6 @@ class ToolbarView(QToolBar):
     def _create_hideout_actions_panel(self) -> None:
         """
         Create the hideout actions panel for selection-based actions.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.hideout_panel = QWidget()
         hideout_layout = QHBoxLayout(self.hideout_panel)
@@ -231,12 +216,6 @@ class ToolbarView(QToolBar):
     def _create_actions_panel(self) -> None:
         """
         Create the always-visible actions panel.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.actions_panel = QWidget()
         actions_layout = QHBoxLayout(self.actions_panel)
@@ -267,12 +246,6 @@ class ToolbarView(QToolBar):
     def _create_search_panel(self) -> None:
         """
         Create the search and filter panel.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.search_panel = QWidget()
         self.search_panel.setMaximumWidth(0)
@@ -306,12 +279,6 @@ class ToolbarView(QToolBar):
     def _setup_shortcuts(self) -> None:
         """
         Setup keyboard shortcuts for toolbar actions.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window:
             return
@@ -347,9 +314,6 @@ class ToolbarView(QToolBar):
 
         Args:
             checked: True to show the search panel, False to hide
-
-        Returns:
-            None
         """
         if checked:
             available_width = self._calculate_available_width()
@@ -367,9 +331,6 @@ class ToolbarView(QToolBar):
     def _calculate_available_width(self) -> int:
         """
         Calculate available width for the search panel.
-
-        Args:
-            None
 
         Returns:
             Available width in pixels
@@ -393,12 +354,6 @@ class ToolbarView(QToolBar):
     def _on_back_clicked(self) -> None:
         """
         Handle back button click.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if self.parent_window and hasattr(self.parent_window, "navigation_handler"):
             self.parent_window.navigation_handler.go_back()
@@ -407,12 +362,6 @@ class ToolbarView(QToolBar):
     def _on_forward_clicked(self) -> None:
         """
         Handle forward button click.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if self.parent_window and hasattr(self.parent_window, "navigation_handler"):
             self.parent_window.navigation_handler.go_forward()
@@ -424,9 +373,6 @@ class ToolbarView(QToolBar):
 
         Args:
             text: Search text
-
-        Returns:
-            None
         """
         if not self.parent_window or not hasattr(self.parent_window, "pane_manager"):
             return
@@ -440,9 +386,6 @@ class ToolbarView(QToolBar):
 
         Args:
             index: Selected index in the sort combo
-
-        Returns:
-            None
         """
         if not self.parent_window or not hasattr(self.parent_window, "pane_manager"):
             return
@@ -465,9 +408,6 @@ class ToolbarView(QToolBar):
 
         Args:
             index: Selected index in the group combo
-
-        Returns:
-            None
         """
         if not self.parent_window or not hasattr(self.parent_window, "pane_manager"):
             return
@@ -489,9 +429,6 @@ class ToolbarView(QToolBar):
 
         Args:
             has_selection: True if the file list has a selection
-
-        Returns:
-            None
         """
         has_clipboard = False
         if self.parent_window and hasattr(self.parent_window, "shell_ops"):
@@ -513,12 +450,6 @@ class ToolbarView(QToolBar):
     def _on_cut_clicked(self) -> None:
         """
         Handle cut button click.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window or not hasattr(self.parent_window, "pane_manager"):
             return
@@ -534,12 +465,6 @@ class ToolbarView(QToolBar):
     def _on_copy_clicked(self) -> None:
         """
         Handle copy button click.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window or not hasattr(self.parent_window, "pane_manager"):
             return
@@ -555,12 +480,6 @@ class ToolbarView(QToolBar):
     def _on_paste_clicked(self) -> None:
         """
         Handle paste button click.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window or not hasattr(self.parent_window, "pane_manager"):
             return
@@ -579,12 +498,6 @@ class ToolbarView(QToolBar):
     def _on_delete_clicked(self) -> None:
         """
         Handle delete button click.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window or not hasattr(self.parent_window, "context_menu_handler"):
             return
@@ -599,12 +512,6 @@ class ToolbarView(QToolBar):
     def _on_rename_clicked(self) -> None:
         """
         Handle rename button click.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window or not hasattr(self.parent_window, "pane_manager"):
             return
@@ -622,12 +529,6 @@ class ToolbarView(QToolBar):
     def _on_create_new_clicked(self) -> None:
         """
         Handle create new item button click.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window or not hasattr(self.parent_window, "pane_manager"):
             return
@@ -647,12 +548,6 @@ class ToolbarView(QToolBar):
     def _create_new_folder(self) -> None:
         """
         Create a new folder in the current directory.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window or not hasattr(self.parent_window, "pane_manager"):
             return
@@ -684,12 +579,6 @@ class ToolbarView(QToolBar):
     def _create_new_file(self) -> None:
         """
         Create a new file in the current directory.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window or not hasattr(self.parent_window, "pane_manager"):
             return
@@ -721,12 +610,6 @@ class ToolbarView(QToolBar):
     def _on_refresh_clicked(self) -> None:
         """
         Handle refresh button click.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if not self.parent_window or not hasattr(self.parent_window, "pane_manager"):
             return
@@ -739,9 +622,6 @@ class ToolbarView(QToolBar):
         Args:
             file_list: File list view instance
             item_path: Path of the item to select
-
-        Returns:
-            None
         """
         target_path_str = str(item_path)
 

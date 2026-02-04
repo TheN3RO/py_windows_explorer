@@ -70,9 +70,6 @@ class Settings:
 
         Args:
             config_path: Path to config file. If None, uses default location
-
-        Returns:
-            None
         """
         if config_path is None:
             appdata = Path(os.environ.get("LOCALAPPDATA", "~")).expanduser()
@@ -87,9 +84,6 @@ class Settings:
     def load(self) -> bool:
         """
         Load settings from disk and merge with defaults.
-
-        Args:
-            None
 
         Returns:
             True if successful, False otherwise
@@ -107,9 +101,6 @@ class Settings:
     def save(self) -> bool:
         """
         Persist current settings to disk.
-
-        Args:
-            None
 
         Returns:
             True if successful, False otherwise
@@ -142,9 +133,6 @@ class Settings:
         Args:
             key: Setting key
             value: Value to store
-
-        Returns:
-            None
         """
         self.settings[key] = value
 
@@ -156,9 +144,6 @@ class Settings:
             name: Editor name
             executable_path: Path to the editor executable
             extensions: List of file extensions this editor handles (e.g., ['.py', '.txt'])
-
-        Returns:
-            None
         """
         editors = self.settings.get("editors", {})
         editors[name] = executable_path
@@ -195,9 +180,6 @@ class Settings:
         """
         Get all registered editors.
 
-        Args:
-            None
-
         Returns:
             Mapping of editor names to executable paths
         """
@@ -206,9 +188,6 @@ class Settings:
     def get_editor_associations(self) -> dict[str, list[str]]:
         """
         Get editor file extension associations.
-
-        Args:
-            None
 
         Returns:
             Mapping of editor names to extension lists
@@ -238,9 +217,6 @@ class Settings:
         """
         Determine whether an editor should be auto-selected on file open.
 
-        Args:
-            None
-
         Returns:
             True if auto-select is enabled, False otherwise
         """
@@ -252,18 +228,12 @@ class Settings:
 
         Args:
             value: True to auto-select, False to prompt
-
-        Returns:
-            None
         """
         self.settings["auto_select_editor"] = value
 
     def get_show_hidden_files(self) -> bool:
         """
         Determine whether hidden files should be shown.
-
-        Args:
-            None
 
         Returns:
             True if hidden files are visible, False otherwise
@@ -276,18 +246,12 @@ class Settings:
 
         Args:
             value: True to show hidden files, False to hide
-
-        Returns:
-            None
         """
         self.settings["show_hidden_files"] = value
 
     def get_show_system_files(self) -> bool:
         """
         Determine whether system files should be shown.
-
-        Args:
-            None
 
         Returns:
             True if system files are visible, False otherwise
@@ -300,18 +264,12 @@ class Settings:
 
         Args:
             value: True to show system files, False to hide
-
-        Returns:
-            None
         """
         self.settings["show_system_files"] = value
 
     def get_preview_pane_visible(self) -> bool:
         """
         Determine whether the preview pane is visible.
-
-        Args:
-            None
 
         Returns:
             True if preview pane is visible, False otherwise
@@ -324,18 +282,12 @@ class Settings:
 
         Args:
             value: True to show, False to hide
-
-        Returns:
-            None
         """
         self.settings["preview_pane_visible"] = value
 
     def get_preview_max_size_mb(self) -> float:
         """
         Get maximum file size for preview in megabytes.
-
-        Args:
-            None
 
         Returns:
             Maximum preview size in MB
@@ -348,18 +300,12 @@ class Settings:
 
         Args:
             size_mb: Desired maximum size in MB (clamped between 0.1 and 10.0)
-
-        Returns:
-            None
         """
         self.settings["preview_max_size_mb"] = max(0.1, min(size_mb, 10.0))
 
     def get_preview_max_size_bytes(self) -> int:
         """
         Get maximum file size for preview in bytes.
-
-        Args:
-            None
 
         Returns:
             Maximum preview size in bytes
@@ -369,9 +315,6 @@ class Settings:
     def get_preview_show_line_numbers(self) -> bool:
         """
         Determine whether line numbers are shown in preview.
-
-        Args:
-            None
 
         Returns:
             True if line numbers are shown, False otherwise
@@ -384,18 +327,12 @@ class Settings:
 
         Args:
             value: True to show line numbers, False to hide
-
-        Returns:
-            None
         """
         self.settings["preview_show_line_numbers"] = value
 
     def get_preview_enabled_types(self) -> dict[str, bool]:
         """
         Get enabled preview types.
-
-        Args:
-            None
 
         Returns:
             Mapping of preview types to enabled flags
@@ -409,9 +346,6 @@ class Settings:
 
         Args:
             types: Mapping of preview type names to enabled flags
-
-        Returns:
-            None
         """
         self.settings["preview_enabled_types"] = types
 
@@ -435,9 +369,6 @@ class Settings:
         Args:
             type_name: One of 'text_code', 'images', 'documents'
             enabled: Whether to enable the preview type
-
-        Returns:
-            None
         """
         enabled_types = self.get_preview_enabled_types()
         enabled_types[type_name] = enabled
@@ -446,9 +377,6 @@ class Settings:
     def get_preview_disabled_extensions(self) -> list[str]:
         """
         Get list of file extensions disabled for preview.
-
-        Args:
-            None
 
         Returns:
             List of extensions (without dots) that are disabled
@@ -461,9 +389,6 @@ class Settings:
 
         Args:
             extensions: List of extensions (without dots) to disable
-
-        Returns:
-            None
         """
         normalized = [ext.lower().lstrip(".") for ext in extensions]
         self.settings["preview_disabled_extensions"] = normalized
@@ -521,9 +446,6 @@ class Settings:
         """
         Determine whether tray notification should show on minimize.
 
-        Args:
-            None
-
         Returns:
             True if tray notification is enabled, False otherwise
         """
@@ -535,18 +457,12 @@ class Settings:
 
         Args:
             value: True to enable, False to disable
-
-        Returns:
-            None
         """
         self.settings["show_tray_notification"] = value
 
     def get_window_geometry(self) -> dict[str, int]:
         """
         Get saved window geometry.
-
-        Args:
-            None
 
         Returns:
             Mapping containing width, height, x, and y
@@ -562,9 +478,6 @@ class Settings:
             height: Window height in pixels
             x: Window X position
             y: Window Y position
-
-        Returns:
-            None
         """
         self.settings["window_geometry"] = {"width": width, "height": height, "x": x, "y": y}
 
@@ -588,9 +501,6 @@ class Settings:
         Args:
             path: Directory path to save
             pane: Which pane ('left' or 'right')
-
-        Returns:
-            None
         """
         key = f"last_path_{pane}"
         self.settings[key] = path
@@ -598,9 +508,6 @@ class Settings:
     def get_sort_settings(self) -> dict[str, str]:
         """
         Get current sort settings.
-
-        Args:
-            None
 
         Returns:
             Mapping with criteria, order, and folders_first
@@ -619,9 +526,6 @@ class Settings:
             criteria: Sort criteria key
             order: Sort order key
             folders_first: Whether to list folders before files
-
-        Returns:
-            None
         """
         self.settings["sort_criteria"] = criteria
         self.settings["sort_order"] = order
@@ -630,9 +534,6 @@ class Settings:
     def get_group_criteria(self) -> str:
         """
         Get current grouping criteria.
-
-        Args:
-            None
 
         Returns:
             Grouping criteria key
@@ -645,18 +546,12 @@ class Settings:
 
         Args:
             criteria: Grouping criteria key
-
-        Returns:
-            None
         """
         self.settings["group_criteria"] = criteria
 
     def get_recent_folders(self) -> list[str]:
         """
         Get list of recently visited folders.
-
-        Args:
-            None
 
         Returns:
             List of recent folder paths
@@ -669,9 +564,6 @@ class Settings:
 
         Args:
             folder_path: Folder path to add
-
-        Returns:
-            None
         """
         recent = self.settings.get("recent_folders", [])
 
@@ -685,21 +577,12 @@ class Settings:
     def clear_recent_folders(self) -> None:
         """
         Clear all recent folders.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.settings["recent_folders"] = []
 
     def get_favorite_folders(self) -> list[str]:
         """
         Get list of favorite folders.
-
-        Args:
-            None
 
         Returns:
             List of favorite folder paths
@@ -757,21 +640,12 @@ class Settings:
     def clear_favorite_folders(self) -> None:
         """
         Clear all favorite folders.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.settings["favorite_folders"] = []
 
     def get_shortcuts(self) -> dict[str, str]:
         """
         Get all keyboard shortcuts.
-
-        Args:
-            None
 
         Returns:
             Mapping of action identifiers to shortcuts
@@ -798,9 +672,6 @@ class Settings:
         Args:
             action: Action identifier
             shortcut: Shortcut string
-
-        Returns:
-            None
         """
         shortcuts = self.settings.get("shortcuts", {})
         shortcuts[action] = shortcut
@@ -809,21 +680,12 @@ class Settings:
     def reset_shortcuts(self) -> None:
         """
         Reset all shortcuts to defaults.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.settings["shortcuts"] = deepcopy(self.DEFAULT_SETTINGS["shortcuts"])
 
     def get_run_at_startup(self) -> bool:
         """
         Determine whether the app should run at Windows startup.
-
-        Args:
-            None
 
         Returns:
             True if startup is enabled, False otherwise

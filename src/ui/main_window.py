@@ -64,9 +64,6 @@ class MainWindow(QMainWindow):
         Args:
             initial_path: Optional path to open on startup
             themes: Optional theme manager instance
-
-        Returns:
-            None
         """
         super().__init__()
 
@@ -102,12 +99,6 @@ class MainWindow(QMainWindow):
     def _setup_ui(self) -> None:
         """
         Setup the user interface layout and widgets.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.setWindowTitle("Python Explorer")
         self.setMinimumSize(1024, 600)
@@ -211,12 +202,6 @@ class MainWindow(QMainWindow):
     def _create_menu_bar(self) -> None:
         """
         Create and attach the application menu bar.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.menu_bar = MenuView(self)
         self.setMenuBar(self.menu_bar)
@@ -224,12 +209,6 @@ class MainWindow(QMainWindow):
     def _create_status_bar(self) -> None:
         """
         Create and attach the status bar.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.status_bar = QStatusBar()
         self.setStatusBar(self.status_bar)
@@ -238,12 +217,6 @@ class MainWindow(QMainWindow):
     def _restore_window_state(self) -> None:
         """
         Restore window geometry from saved settings.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         geometry = self.settings.get_window_geometry()
         self.setGeometry(geometry["x"], geometry["y"], geometry["width"], geometry["height"])
@@ -254,9 +227,6 @@ class MainWindow(QMainWindow):
 
         Args:
             event: Key event dispatched by Qt
-
-        Returns:
-            None
         """
         if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
             if event.key() == Qt.Key.Key_Right:
@@ -273,12 +243,6 @@ class MainWindow(QMainWindow):
     def _setup_system_tray(self) -> None:
         """
         Setup the system tray icon and context menu.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.tray_icon = QSystemTrayIcon(self)
 
@@ -311,9 +275,6 @@ class MainWindow(QMainWindow):
 
         Args:
             reason: Activation reason from the system tray icon
-
-        Returns:
-            None
         """
         if reason == QSystemTrayIcon.ActivationReason.DoubleClick:
             self._bring_window_to_front()
@@ -321,12 +282,6 @@ class MainWindow(QMainWindow):
     def _bring_window_to_front(self) -> None:
         """
         Bring the window to the front and make it the active window.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.show()
 
@@ -346,12 +301,6 @@ class MainWindow(QMainWindow):
     def _exit_application(self) -> None:
         """
         Fully exit the application after saving state.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         geometry = self.geometry()
         self.settings.set_window_geometry(
@@ -369,9 +318,6 @@ class MainWindow(QMainWindow):
 
         Args:
             event: Close event dispatched by Qt
-
-        Returns:
-            None
         """
         geometry = self.geometry()
         self.settings.set_window_geometry(
@@ -398,9 +344,6 @@ class MainWindow(QMainWindow):
 
         Args:
             visible: Whether the preview pane should be visible
-
-        Returns:
-            None
         """
         self.preview_widget.setVisible(visible)
         self.settings.set_preview_pane_visible(visible)
@@ -414,9 +357,6 @@ class MainWindow(QMainWindow):
 
         Args:
             path: Path to the file to preview
-
-        Returns:
-            None
         """
         if not self.settings.get_preview_pane_visible():
             return
@@ -448,9 +388,6 @@ class MainWindow(QMainWindow):
         Args:
             path: Path to open (directory)
             pane: Which pane to open in ('left' or 'right')
-
-        Returns:
-            None
         """
         if not path.exists():
             return

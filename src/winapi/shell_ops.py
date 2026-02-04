@@ -19,9 +19,6 @@ from win32com.shell import shell, shellcon  # type: ignore
 class ShellOperations:
     """
     Windows shell operations wrapper.
-
-    Attributes:
-        None
     """
 
     @staticmethod
@@ -260,9 +257,6 @@ class ShellOperations:
         """
         Get text from Windows clipboard.
 
-        Args:
-            None
-
         Returns:
             Clipboard text or None
         """
@@ -376,9 +370,6 @@ class ShellOperations:
     def check_clipboard_has_files() -> bool:
         """
         Check if clipboard contains files.
-
-        Args:
-            None
 
         Returns:
             True if clipboard has files, False otherwise

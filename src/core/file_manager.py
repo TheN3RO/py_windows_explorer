@@ -25,9 +25,6 @@ class FileSystemItem:
 
         Args:
             path: Path to the file or directory
-
-        Returns:
-            None
         """
         self.path = path
         self._stat_info = None
@@ -36,9 +33,6 @@ class FileSystemItem:
     def name(self) -> str:
         """
         Get the name of the file or directory.
-
-        Args:
-            None
 
         Returns:
             File or directory name
@@ -50,9 +44,6 @@ class FileSystemItem:
         """
         Check if the item is a directory.
 
-        Args:
-            None
-
         Returns:
             True if the item is a directory, False otherwise
         """
@@ -63,9 +54,6 @@ class FileSystemItem:
         """
         Check if the item is a file.
 
-        Args:
-            None
-
         Returns:
             True if the item is a file, False otherwise
         """
@@ -75,9 +63,6 @@ class FileSystemItem:
     def size(self) -> int:
         """
         Get file size in bytes.
-
-        Args:
-            None
 
         Returns:
             File size in bytes, or 0 for directories or inaccessible items
@@ -94,9 +79,6 @@ class FileSystemItem:
         """
         Get the last modification time.
 
-        Args:
-            None
-
         Returns:
             Modification time or datetime.min on error
         """
@@ -109,9 +91,6 @@ class FileSystemItem:
     def created_time(self) -> datetime:
         """
         Get the creation time.
-
-        Args:
-            None
 
         Returns:
             Creation time or datetime.min on error
@@ -126,9 +105,6 @@ class FileSystemItem:
         """
         Get the file extension in lowercase without the dot.
 
-        Args:
-            None
-
         Returns:
             File extension string
         """
@@ -138,9 +114,6 @@ class FileSystemItem:
     def is_hidden(self) -> bool:
         """
         Check if the file or directory is hidden.
-
-        Args:
-            None
 
         Returns:
             True if hidden, False otherwise
@@ -156,9 +129,6 @@ class FileSystemItem:
         """
         Check if the file or directory is a system item.
 
-        Args:
-            None
-
         Returns:
             True if system item, False otherwise
         """
@@ -171,9 +141,6 @@ class FileSystemItem:
     def get_properties(self) -> dict[str, Any]:
         """
         Get all properties as a dictionary.
-
-        Args:
-            None
 
         Returns:
             Mapping of property names to values
@@ -205,12 +172,6 @@ class FileManager:
     def __init__(self):
         """
         Initialize the file manager.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.current_path: Path | None = None
         self.show_hidden = False
@@ -296,9 +257,6 @@ class FileManager:
         """
         Get the parent directory of the current path.
 
-        Args:
-            None
-
         Returns:
             Parent path or None if not available
         """
@@ -309,9 +267,6 @@ class FileManager:
     def navigate_up(self) -> bool:
         """
         Navigate to the parent directory.
-
-        Args:
-            None
 
         Returns:
             True if navigation succeeded, False otherwise
@@ -324,9 +279,6 @@ class FileManager:
     def get_drives(self) -> list[str]:
         """
         Get all available drives on Windows.
-
-        Args:
-            None
 
         Returns:
             List of drive root paths

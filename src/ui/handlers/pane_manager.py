@@ -29,9 +29,6 @@ class PaneManager:
 
         Args:
             window: Main window instance
-
-        Returns:
-            None
         """
         self.window = window
         self.active_pane = "sidebar"
@@ -50,9 +47,6 @@ class PaneManager:
     def get_active_file_list(self) -> "FileListView":
         """
         Get the currently active file list view.
-
-        Args:
-            None
 
         Returns:
             Active file list view
@@ -106,9 +100,6 @@ class PaneManager:
         Args:
             pane: Pane identifier
             path: Path to set
-
-        Returns:
-            None
         """
         if pane == "left":
             self.current_path_left = path
@@ -118,12 +109,6 @@ class PaneManager:
     def refresh_all(self) -> None:
         """
         Refresh file lists for all panes.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         panes = ["left", "right"]
         for pane in panes:
@@ -134,12 +119,6 @@ class PaneManager:
     def refresh_active_pane(self) -> None:
         """
         Refresh the currently active pane's file list.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if self.active_pane in ("left", "right"):
             file_list = self.get_active_file_list()
@@ -149,12 +128,6 @@ class PaneManager:
     def switch_to_next_pane(self) -> None:
         """
         Switch to the next pane in the cycle.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if self.active_pane == "sidebar":
             self.active_pane = "left"
@@ -172,12 +145,6 @@ class PaneManager:
     def switch_to_previous_pane(self) -> None:
         """
         Switch to the previous pane in the cycle.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if self.active_pane == "sidebar":
             self.active_pane = "right"
@@ -195,12 +162,6 @@ class PaneManager:
     def update_pane_styles(self) -> None:
         """
         Update visual styles to highlight the active pane.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.window.sidebar.setStyleSheet("")
         self.window.file_list_left.setStyleSheet("")
@@ -228,9 +189,6 @@ class PaneManager:
         Args:
             pane: Pane identifier
             event: Focus event instance
-
-        Returns:
-            None
         """
         self.active_pane = pane
         self.update_pane_styles()

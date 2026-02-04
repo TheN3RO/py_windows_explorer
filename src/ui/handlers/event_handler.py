@@ -25,21 +25,12 @@ class EventHandler:
 
         Args:
             window: Main window instance
-
-        Returns:
-            None
         """
         self.window = window
 
     def connect_signals(self) -> None:
         """
         Connect UI signals and event handlers.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.window.sidebar.folder_selected.connect(self.on_sidebar_folder_selected)
 
@@ -115,9 +106,6 @@ class EventHandler:
         Args:
             path: Selected folder path
             pane: Target pane identifier
-
-        Returns:
-            None
         """
         self.window.pane_manager.active_pane = pane
         self.window.navigation_handler.navigate_to(path, pane)
@@ -129,9 +117,6 @@ class EventHandler:
         Args:
             path: Path of the clicked item
             pane: Pane identifier
-
-        Returns:
-            None
         """
         self.window.pane_manager.active_pane = pane
         if path.is_dir():
@@ -157,9 +142,6 @@ class EventHandler:
         Args:
             path: Selected item path
             pane: Pane identifier
-
-        Returns:
-            None
         """
         self.window.pane_manager.active_pane = pane
         if path.is_file():
@@ -216,9 +198,6 @@ class EventHandler:
 
         Args:
             pane: Pane identifier to activate before checking selection
-
-        Returns:
-            None
         """
         if pane:
             self.window.pane_manager.active_pane = pane

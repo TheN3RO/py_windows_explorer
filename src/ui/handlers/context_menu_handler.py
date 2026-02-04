@@ -26,9 +26,6 @@ class ContextMenuHandler:
 
         Args:
             window: Main window instance
-
-        Returns:
-            None
         """
         self.window = window
 
@@ -40,9 +37,6 @@ class ContextMenuHandler:
             path: Target path for menu actions
             position: Screen position for the menu
             pane: Active pane identifier
-
-        Returns:
-            None
         """
         self.window.pane_manager.active_pane = pane
         menu = QMenu(self.window)
@@ -131,9 +125,6 @@ class ContextMenuHandler:
 
         Args:
             path: Path to delete
-
-        Returns:
-            None
         """
         reply = QMessageBox.question(
             self.window,
@@ -156,9 +147,6 @@ class ContextMenuHandler:
 
         Args:
             path: Folder path to add
-
-        Returns:
-            None
         """
         if self.window.settings.add_favorite_folder(str(path)):
             self.window.settings.save()
@@ -177,9 +165,6 @@ class ContextMenuHandler:
 
         Args:
             path: Folder path to remove
-
-        Returns:
-            None
         """
         if self.window.settings.remove_favorite_folder(str(path)):
             self.window.settings.save()
@@ -196,9 +181,6 @@ class ContextMenuHandler:
 
         Args:
             path: Path to cut
-
-        Returns:
-            None
         """
         if self.window.shell_ops.cut_to_clipboard([path]):
             self.window.status_bar.showMessage(f"Cut '{path.name}' to clipboard")
@@ -209,9 +191,6 @@ class ContextMenuHandler:
 
         Args:
             path: Path to copy
-
-        Returns:
-            None
         """
         if self.window.shell_ops.copy_to_clipboard([path]):
             self.window.status_bar.showMessage(f"Copied '{path.name}' to clipboard")
@@ -222,9 +201,6 @@ class ContextMenuHandler:
 
         Args:
             destination: Destination directory or child path
-
-        Returns:
-            None
         """
         if not destination.is_dir():
             destination = destination.parent
@@ -242,9 +218,6 @@ class ContextMenuHandler:
 
         Args:
             path: Target path used to set selection context
-
-        Returns:
-            None
         """
         file_list = self.window.pane_manager.get_active_file_list()
         file_list.start_rename_mode()

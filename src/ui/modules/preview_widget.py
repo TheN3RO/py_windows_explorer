@@ -231,9 +231,6 @@ class PreviewWidget(QWidget):
             enabled_types: Mapping of preview type names to enabled flags
             disabled_extensions: List of disabled extensions without dots
             parent: Optional parent widget
-
-        Returns:
-            None
         """
         super().__init__(parent)
         self.max_preview_size = max_preview_size or self.DEFAULT_MAX_PREVIEW_SIZE
@@ -252,12 +249,6 @@ class PreviewWidget(QWidget):
     def _setup_ui(self) -> None:
         """
         Setup the preview widget layout and controls.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         layout = QVBoxLayout(self)
         layout.setContentsMargins(5, 5, 5, 5)
@@ -358,9 +349,6 @@ class PreviewWidget(QWidget):
 
         Args:
             size_bytes: Maximum file size in bytes
-
-        Returns:
-            None
         """
         self.max_preview_size = size_bytes
 
@@ -370,9 +358,6 @@ class PreviewWidget(QWidget):
 
         Args:
             show: True to show line numbers, False to hide
-
-        Returns:
-            None
         """
         self.show_line_numbers = show
         if self.current_file:
@@ -384,9 +369,6 @@ class PreviewWidget(QWidget):
 
         Args:
             enabled_types: Dict with keys 'text_code', 'images', 'documents'
-
-        Returns:
-            None
         """
         self.enabled_types = enabled_types
 
@@ -396,9 +378,6 @@ class PreviewWidget(QWidget):
 
         Args:
             disabled_extensions: List of extensions (without dots) to disable
-
-        Returns:
-            None
         """
         self.disabled_extensions = disabled_extensions
 
@@ -621,9 +600,6 @@ class PreviewWidget(QWidget):
 
         Args:
             page_num: Zero-based page number
-
-        Returns:
-            None
         """
         if not self.pdf_document or page_num < 0 or page_num >= self.pdf_total_pages:
             return
@@ -648,12 +624,6 @@ class PreviewWidget(QWidget):
     def _update_pdf_nav_state(self) -> None:
         """
         Update PDF navigation button enabled state.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         at_first = self.pdf_current_page == 0
         at_last = self.pdf_current_page >= self.pdf_total_pages - 1
@@ -666,24 +636,12 @@ class PreviewWidget(QWidget):
     def _pdf_first_page(self) -> None:
         """
         Navigate to the first PDF page.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.pdf_page_spin.setValue(1)
 
     def _pdf_prev_page(self) -> None:
         """
         Navigate to the previous PDF page.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if self.pdf_current_page > 0:
             self.pdf_page_spin.setValue(self.pdf_current_page)
@@ -691,12 +649,6 @@ class PreviewWidget(QWidget):
     def _pdf_next_page(self) -> None:
         """
         Navigate to the next PDF page.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         if self.pdf_current_page < self.pdf_total_pages - 1:
             self.pdf_page_spin.setValue(self.pdf_current_page + 2)
@@ -704,12 +656,6 @@ class PreviewWidget(QWidget):
     def _pdf_last_page(self) -> None:
         """
         Navigate to the last PDF page.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.pdf_page_spin.setValue(self.pdf_total_pages)
 
@@ -719,9 +665,6 @@ class PreviewWidget(QWidget):
 
         Args:
             page: One-based page number
-
-        Returns:
-            None
         """
         self._render_pdf_page(page - 1)
 
@@ -833,12 +776,6 @@ class PreviewWidget(QWidget):
     def clear_preview(self) -> None:
         """
         Clear the preview display and reset state.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.header_label.setText("Preview")
         self.text_display.clear()
@@ -856,9 +793,6 @@ class PreviewWidget(QWidget):
 
         Args:
             message: Error message to display
-
-        Returns:
-            None
         """
         self.stacked_widget.setCurrentIndex(0)
         self.text_display.setPlainText(message)
@@ -886,9 +820,6 @@ class PreviewWidget(QWidget):
         Args:
             path: Path to the file
             size: Actual file size
-
-        Returns:
-            None
         """
         self.header_label.setText(f"📄 {path.name}")
         max_size_str = self._format_size(self.max_preview_size)
@@ -907,9 +838,6 @@ class PreviewWidget(QWidget):
 
         Args:
             path: Path to the file
-
-        Returns:
-            None
         """
         self.header_label.setText(f"📄 {path.name}")
         ext = path.suffix if path.suffix else "(no extension)"

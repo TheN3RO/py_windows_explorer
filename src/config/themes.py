@@ -62,9 +62,6 @@ class Themes:
 
         Args:
             themes_path: Path to themes file. If None, uses default location
-
-        Returns:
-            None
         """
         if themes_path is None:
             appdata = Path(os.environ.get("LOCALAPPDATA", "~")).expanduser()
@@ -97,9 +94,6 @@ class Themes:
 
         Args:
             theme_name: Theme name to set as current
-
-        Returns:
-            None
         """
         if theme_name in self.themes:
             self.current_theme = theme_name
@@ -120,9 +114,6 @@ class Themes:
     def generate_stylesheet(self) -> str:
         """
         Generate a stylesheet fragment for the active theme.
-
-        Args:
-            None
 
         Returns:
             Qt stylesheet string
@@ -185,9 +176,6 @@ class Themes:
         """
         Generate the style used to highlight the active pane.
 
-        Args:
-            None
-
         Returns:
             Qt stylesheet string for active pane borders
         """
@@ -197,9 +185,6 @@ class Themes:
     def load(self) -> bool:
         """
         Load themes from disk and merge them with defaults.
-
-        Args:
-            None
 
         Returns:
             True if successful, False otherwise

@@ -46,9 +46,6 @@ class SettingsDialog(QDialog):
         Args:
             settings: Settings manager instance
             parent: Optional parent widget
-
-        Returns:
-            None
         """
         super().__init__(parent)
         self.settings = settings
@@ -61,12 +58,6 @@ class SettingsDialog(QDialog):
     def _setup_ui(self) -> None:
         """
         Setup the user interface.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         layout = QVBoxLayout(self)
         tabs = QTabWidget()
@@ -95,9 +86,6 @@ class SettingsDialog(QDialog):
     def _create_general_tab(self) -> QWidget:
         """
         Create the general settings tab.
-
-        Args:
-            None
 
         Returns:
             General tab widget
@@ -142,9 +130,6 @@ class SettingsDialog(QDialog):
         """
         Create the editors settings tab.
 
-        Args:
-            None
-
         Returns:
             Editors tab widget
         """
@@ -175,9 +160,6 @@ class SettingsDialog(QDialog):
     def _create_display_tab(self) -> QWidget:
         """
         Create the display settings tab.
-
-        Args:
-            None
 
         Returns:
             Display tab widget
@@ -286,9 +268,6 @@ class SettingsDialog(QDialog):
         """
         Create the keyboard shortcuts settings tab.
 
-        Args:
-            None
-
         Returns:
             Shortcuts tab widget
         """
@@ -329,12 +308,6 @@ class SettingsDialog(QDialog):
     def _load_shortcuts(self) -> None:
         """
         Load shortcuts into the table.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         shortcuts = self.settings.get_shortcuts()
         action_names = {
@@ -378,9 +351,6 @@ class SettingsDialog(QDialog):
         Args:
             action_id: Action identifier for the shortcut
             row: Table row index containing the shortcut
-
-        Returns:
-            None
         """
         current_shortcut = self.shortcuts_table.item(row, 1).text()
         action_name = self.shortcuts_table.item(row, 0).text()
@@ -441,12 +411,6 @@ class SettingsDialog(QDialog):
     def _reset_shortcuts(self) -> None:
         """
         Reset all shortcuts to defaults.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         reply = QMessageBox.question(
             self,
@@ -466,12 +430,6 @@ class SettingsDialog(QDialog):
     def _load_settings(self) -> None:
         """
         Load current settings into the UI.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.check_auto_select_editor.setChecked(self.settings.get_auto_select_editor())
         self.check_run_at_startup.setChecked(self.settings.get_run_at_startup())
@@ -501,12 +459,6 @@ class SettingsDialog(QDialog):
     def _refresh_editors_list(self) -> None:
         """
         Refresh the editors list.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.editors_list.clear()
         editors = self.settings.get_editors()
@@ -524,12 +476,6 @@ class SettingsDialog(QDialog):
     def _add_editor(self) -> None:
         """
         Add a new editor.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         dialog = EditorDialog(self)
         if dialog.exec():
@@ -540,12 +486,6 @@ class SettingsDialog(QDialog):
     def _edit_editor(self) -> None:
         """
         Edit the selected editor.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         current_item = self.editors_list.currentItem()
         if not current_item:
@@ -569,12 +509,6 @@ class SettingsDialog(QDialog):
     def _remove_editor(self) -> None:
         """
         Remove the selected editor.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         current_item = self.editors_list.currentItem()
         if not current_item:
@@ -595,12 +529,6 @@ class SettingsDialog(QDialog):
     def _refresh_disabled_extensions_list(self) -> None:
         """
         Refresh the disabled extensions list.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.disabled_ext_list.clear()
         disabled_exts = self.settings.get_preview_disabled_extensions()
@@ -610,12 +538,6 @@ class SettingsDialog(QDialog):
     def _add_disabled_extension(self) -> None:
         """
         Add a file extension to the disabled list.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         from PyQt6.QtWidgets import QInputDialog
 
@@ -645,12 +567,6 @@ class SettingsDialog(QDialog):
     def _remove_disabled_extension(self) -> None:
         """
         Remove the selected extension from the disabled list.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         current_item = self.disabled_ext_list.currentItem()
         if not current_item:
@@ -664,24 +580,12 @@ class SettingsDialog(QDialog):
     def _apply_settings(self) -> None:
         """
         Apply settings without closing the dialog.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self._save_settings()
 
     def _save_settings(self) -> None:
         """
         Save all settings and apply changes to the parent window.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.settings.set_auto_select_editor(self.check_auto_select_editor.isChecked())
         self.settings.set_show_tray_notification(self.check_show_tray_notification.isChecked())
@@ -742,12 +646,6 @@ class SettingsDialog(QDialog):
     def accept(self) -> None:
         """
         Save settings and close the dialog.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self._save_settings()
         super().accept()
@@ -769,9 +667,6 @@ class EditorDialog(QDialog):
 
         Args:
             parent: Optional parent widget
-
-        Returns:
-            None
         """
         super().__init__(parent)
         self.setWindowTitle("Editor Settings")
@@ -782,12 +677,6 @@ class EditorDialog(QDialog):
     def _setup_ui(self) -> None:
         """
         Setup the editor dialog user interface.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         layout = QVBoxLayout(self)
 
@@ -830,12 +719,6 @@ class EditorDialog(QDialog):
     def _browse_executable(self) -> None:
         """
         Browse for an executable file.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         path, _ = QFileDialog.getOpenFileName(
             self, "Select Executable", "", "Executables (*.exe);;All Files (*.*)"
@@ -846,9 +729,6 @@ class EditorDialog(QDialog):
     def get_values(self) -> tuple:
         """
         Get the entered editor values.
-
-        Args:
-            None
 
         Returns:
             Tuple containing name, executable path, and extensions list
@@ -871,9 +751,6 @@ class EditorDialog(QDialog):
             name: Editor display name
             path: Executable path
             extensions: List of associated extensions
-
-        Returns:
-            None
         """
         self.edit_name.setText(name)
         self.edit_path.setText(path)
@@ -882,12 +759,6 @@ class EditorDialog(QDialog):
     def accept(self) -> None:
         """
         Validate input and accept the dialog.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         name, path, _ = self.get_values()
 
@@ -920,9 +791,6 @@ class ShortcutCaptureDialog(QDialog):
             action_name: Friendly name of the action
             current_shortcut: Current shortcut string
             parent: Optional parent widget
-
-        Returns:
-            None
         """
         super().__init__(parent)
         self.action_name = action_name
@@ -937,12 +805,6 @@ class ShortcutCaptureDialog(QDialog):
     def _setup_ui(self) -> None:
         """
         Setup the shortcut capture dialog UI.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         layout = QVBoxLayout(self)
 
@@ -988,21 +850,12 @@ class ShortcutCaptureDialog(QDialog):
 
         Args:
             shortcut: Captured shortcut string
-
-        Returns:
-            None
         """
         self.captured_shortcut = shortcut
 
     def _clear_shortcut(self) -> None:
         """
         Clear the shortcut.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         self.captured_shortcut = ""
         self.capture_edit.clear()
@@ -1010,9 +863,6 @@ class ShortcutCaptureDialog(QDialog):
     def get_shortcut(self) -> str:
         """
         Get the captured shortcut.
-
-        Args:
-            None
 
         Returns:
             Captured shortcut string
@@ -1039,9 +889,6 @@ class ShortcutCaptureEdit(QLineEdit):
         Args:
             initial_shortcut: Initial shortcut string
             parent: Optional parent widget
-
-        Returns:
-            None
         """
         super().__init__(parent)
         self.setReadOnly(True)
@@ -1055,9 +902,6 @@ class ShortcutCaptureEdit(QLineEdit):
 
         Args:
             event: Key event dispatched by Qt
-
-        Returns:
-            None
         """
         if event.key() in (Qt.Key.Key_Control, Qt.Key.Key_Shift, Qt.Key.Key_Alt, Qt.Key.Key_Meta):
             return
@@ -1075,12 +919,6 @@ class ShortcutCaptureEdit(QLineEdit):
     def clear(self) -> None:
         """
         Clear the shortcut.
-
-        Args:
-            None
-
-        Returns:
-            None
         """
         super().clear()
         self.shortcut_changed.emit("")
