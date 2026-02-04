@@ -58,6 +58,7 @@ class Settings:
             "rename": "F2",
             "new": "Ctrl+N",
             "refresh": "F5",
+            "search": "Ctrl+F",
             "open_location": "Ctrl+O",
             "settings": "Ctrl+,",
             "exit": "Ctrl+Q",

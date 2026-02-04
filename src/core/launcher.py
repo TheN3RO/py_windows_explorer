@@ -48,6 +48,26 @@ class FileLauncher:
             print(f"Error opening file: {e}")
             return False
 
+    def open_directory_with_editor(self, dir_path: Path, editor_name: str) -> bool:
+        """
+        Open a directory with a custom editor.
+
+        Args:
+            dir_path: Path to the directory to open
+            editor_name: Name of the editor to use
+
+        Returns:
+            True if successful, False otherwise
+        """
+        if not dir_path.exists() or not dir_path.is_dir():
+            return False
+
+        try:
+            return self._open_with_custom_editor(dir_path, editor_name)
+        except Exception as e:
+            print(f"Error opening directory with editor: {e}")
+            return False
+
     def _open_with_custom_editor(self, file_path: Path, editor_name: str) -> bool:
         """
         Open a file with a custom editor from settings.
@@ -150,6 +170,15 @@ class FileLauncher:
                 editors.append(editor_name)
 
         return editors
+
+    def get_available_editors_for_directory(self) -> list[str]:
+        """
+        Get list of custom editors that can open directories.
+
+        Returns:
+            List of editor names
+        """
+        return list(self.settings.get_editors().keys())
 
     def execute_command(self, command: str, working_dir: Path | None = None) -> bool:
         """
