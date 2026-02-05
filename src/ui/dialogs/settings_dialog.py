@@ -322,6 +322,7 @@ class SettingsDialog(QDialog):
             "rename": "Rename",
             "new": "New File/Folder",
             "refresh": "Refresh",
+            "search": "Search/Filter Panel",
             "open_location": "Open Location",
             "settings": "Open Settings",
             "exit": "Exit Application",
@@ -401,6 +402,7 @@ class SettingsDialog(QDialog):
                     "rename": "Rename",
                     "new": "New File/Folder",
                     "refresh": "Refresh",
+                    "search": "Search/Filter Panel",
                     "open_location": "Open Location",
                     "settings": "Open Settings",
                     "exit": "Exit Application",
@@ -640,6 +642,10 @@ class SettingsDialog(QDialog):
                 self.parent().menu_bar.show_preview_action.setChecked(
                     self.check_show_preview.isChecked()
                 )
+
+        # Refresh shortcuts in toolbar to apply changes immediately
+        if self.parent() and hasattr(self.parent(), "toolbar"):
+            self.parent().toolbar.refresh_shortcuts()
 
         self.settings.save()
 

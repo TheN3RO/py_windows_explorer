@@ -71,6 +71,16 @@ class ContextMenuHandler:
             )
             menu.addAction(open_in_terminal)
 
+            editors = self.window.file_launcher.get_available_editors_for_directory()
+            if editors:
+                open_with_menu = menu.addMenu("Open With")
+                for editor in editors:
+                    action = QAction(editor, self.window)
+                    action.triggered.connect(
+                        lambda checked, e=editor: self.window.file_launcher.open_directory_with_editor(path, e)
+                    )
+                    open_with_menu.addAction(action)
+
             menu.addSeparator()
 
             if self.window.settings.is_favorite(str(path)):

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PyQt6.QtCore import QEasingCurve, QPropertyAnimation, QSize, Qt, pyqtSignal
+from PyQt6.QtCore import QEasingCurve, QPropertyAnimation, QSize, Qt, pyqtSignal, QTimer
 from PyQt6.QtGui import QAction, QIcon, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QComboBox,
@@ -80,6 +80,9 @@ class ToolbarView(QToolBar):
         self.search_bar = None
         self.sort_combo = None
         self.group_combo = None
+        
+        # Store shortcuts for cleanup/refresh
+        self._shortcuts = []
 
         self._setup_toolbar()
 
@@ -131,7 +134,8 @@ class ToolbarView(QToolBar):
         self.search_toggle_btn.setIconSize(QSize(14, 14))
         self.search_toggle_btn.setFixedSize(QSize(24, 24))
         self.search_toggle_btn.setFlat(True)
-        self.search_toggle_btn.setToolTip("Show Search/Filter Options")
+        search_shortcut = self.parent_window.settings.get_shortcut('search') if self.parent_window else 'Ctrl+F'
+        self.search_toggle_btn.setToolTip(f"Show Search/Filter Options ({search_shortcut})")
         self.search_toggle_btn.setCheckable(True)
         self.search_toggle_btn.toggled.connect(self.toggle_search_panel)
         self.addWidget(self.search_toggle_btn)
@@ -283,30 +287,116 @@ class ToolbarView(QToolBar):
         if not self.parent_window:
             return
 
-        # TODO: On settings change, update shortcuts accordingly
+        # Clear existing shortcuts
+        for shortcut in self._shortcuts:
+            shortcut.setEnabled(False)
+            shortcut.deleteLater()
+        self._shortcuts.clear()
 
         settings = self.parent_window.settings
 
         cut_shortcut = QShortcut(QKeySequence(settings.get_shortcut('cut')), self.parent_window)
         cut_shortcut.activated.connect(self._on_cut_clicked)
+        self._shortcuts.append(cut_shortcut)
 
         copy_shortcut = QShortcut(QKeySequence(settings.get_shortcut('copy')), self.parent_window)
         copy_shortcut.activated.connect(self._on_copy_clicked)
+        self._shortcuts.append(copy_shortcut)
 
         paste_shortcut = QShortcut(QKeySequence(settings.get_shortcut('paste')), self.parent_window)
         paste_shortcut.activated.connect(self._on_paste_clicked)
+        self._shortcuts.append(paste_shortcut)
 
         delete_shortcut = QShortcut(QKeySequence(settings.get_shortcut('delete')), self.parent_window)
         delete_shortcut.activated.connect(self._on_delete_clicked)
+        self._shortcuts.append(delete_shortcut)
 
         rename_shortcut = QShortcut(QKeySequence(settings.get_shortcut('rename')), self.parent_window)
         rename_shortcut.activated.connect(self._on_rename_clicked)
+        self._shortcuts.append(rename_shortcut)
 
         refresh_shortcut = QShortcut(QKeySequence(settings.get_shortcut('refresh')), self.parent_window)
         refresh_shortcut.activated.connect(self._on_refresh_clicked)
+        self._shortcuts.append(refresh_shortcut)
 
         new_shortcut = QShortcut(QKeySequence(settings.get_shortcut('new')), self.parent_window)
         new_shortcut.activated.connect(self._on_create_new_clicked)
+        self._shortcuts.append(new_shortcut)
+
+        search_shortcut = QShortcut(QKeySequence(settings.get_shortcut('search')), self.parent_window)
+        search_shortcut.activated.connect(self._on_search_shortcut_activated)
+        self._shortcuts.append(search_shortcut)
+
+    def refresh_shortcuts(self) -> None:
+        """
+        Refresh all shortcuts with updated settings.
+        
+        Called when shortcuts are changed in settings to update bindings immediately.
+        """
+        self._setup_shortcuts()
+        self._update_tooltips()
+
+    def _update_tooltips(self) -> None:
+        """
+        Update button tooltips to reflect current shortcut bindings.
+        """
+        if not self.parent_window:
+            return
+
+        settings = self.parent_window.settings
+
+        back_shortcut = settings.get_shortcut('back') if self.parent_window else 'Alt+Left'
+        self.btn_back.setToolTip(f"Go back ({back_shortcut})")
+
+        forward_shortcut = settings.get_shortcut('forward') if self.parent_window else 'Alt+Right'
+        self.btn_forward.setToolTip(f"Go forward ({forward_shortcut})")
+
+        cut_shortcut = settings.get_shortcut('cut') if self.parent_window else 'Ctrl+X'
+        self.btn_cut.setToolTip(f"Cut ({cut_shortcut})")
+
+        copy_shortcut = settings.get_shortcut('copy') if self.parent_window else 'Ctrl+C'
+        self.btn_copy.setToolTip(f"Copy ({copy_shortcut})")
+
+        paste_shortcut = settings.get_shortcut('paste') if self.parent_window else 'Ctrl+V'
+        self.btn_paste.setToolTip(f"Paste ({paste_shortcut})")
+
+        delete_shortcut = settings.get_shortcut('delete') if self.parent_window else 'Delete'
+        self.btn_delete.setToolTip(f"Delete ({delete_shortcut})")
+
+        rename_shortcut = settings.get_shortcut('rename') if self.parent_window else 'F2'
+        self.btn_rename.setToolTip(f"Rename ({rename_shortcut})")
+
+        new_shortcut = settings.get_shortcut('new') if self.parent_window else 'Ctrl+N'
+        self.btn_add_new.setToolTip(f"Add New Item ({new_shortcut})")
+
+        refresh_shortcut = settings.get_shortcut('refresh') if self.parent_window else 'F5'
+        self.btn_refresh.setToolTip(f"Refresh ({refresh_shortcut})")
+
+        search_shortcut = settings.get_shortcut('search') if self.parent_window else 'Ctrl+F'
+        self.search_toggle_btn.setToolTip(f"Show Search/Filter Options ({search_shortcut})")
+
+    def _on_search_shortcut_activated(self) -> None:
+        """
+        Handle search shortcut activation to toggle panel and focus search input.
+        
+        Toggles the panel visibility. If opening, focuses the search bar after animation.
+        """
+        # Toggle the search panel visibility
+        is_opening = not self.search_toggle_btn.isChecked()
+        self.search_toggle_btn.setChecked(is_opening)
+        
+        # If panel is opening, focus the search bar after animation completes
+        if is_opening:
+            # Wait slightly longer than animation duration (200ms) before focusing
+            QTimer.singleShot(210, self._focus_search_bar)
+
+    def _focus_search_bar(self) -> None:
+        """
+        Focus and select all text in the search bar.
+        """
+        if self.search_panel.maximumWidth() > 0:
+            self.search_bar.setFocus()
+            self.search_bar.selectAll()
 
     def toggle_search_panel(self, checked: bool) -> None:
         """
